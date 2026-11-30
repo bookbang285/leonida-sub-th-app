@@ -8,7 +8,13 @@
 // not expired, email listed in ADMIN_EMAILS. There is no key-in-URL fallback.
 "use strict";
 
-const FLAGS = ["screen_translate", "gemini_voice", "bright_mode", "lan_web", "tv", "auto_band", "reports", "fast_translate"];
+const FLAGS = ["screen_translate", "gemini_voice", "bright_mode", "lan_web", "tv", "auto_band", "reports", "fast_translate", "story"];
+// built-in default of a feature nobody saved a default for: "open", except these (1.8.1: the story
+// page "ดูเนื้อเรื่อง" is for granted machines only). The answer always names them, "open" included,
+// so a 1.8.1 app (closed when the policy is silent) can tell a grant from an older server.
+const FEATURE_DEFAULTS = { story: "hidden" };
+const ALWAYS_SAID = Object.keys(FEATURE_DEFAULTS);
+const featureDefault = (f) => FEATURE_DEFAULTS[f] || "open";
 const SETTING_KEYS = ["min_app_win", "min_app_mac", "flags", "notice", "games_override", "feature_defaults", "game_defaults", "rollout"];
 // grant items that are not features: "early" = ได้เวอร์ชันใหม่ก่อน (a staged rollout's audience
 // "grants"); it opens nothing else
@@ -343,7 +349,7 @@ async function validateSetting(key, value, gh, knownGames = null, opts = {}) {
         return bad(`unknown ${key === "feature_defaults" ? "feature" : "game"}`);
       }
       if (!ACCESS.includes(a)) return bad("open / locked / hidden only");
-      if (a !== "open") out[k] = a;  // open is the default: not stored
+      if (key === "feature_defaults" ? a !== featureDefault(k) : a !== "open") out[k] = a;  // the default: not stored
     }
     return { ok: true, value: Object.keys(out).length ? out : null };
   }
@@ -464,9 +470,13 @@ async function readGrant(db, code) {
 }
 
 // some default is not open (else nobody needs a lookup: everything is open for everyone)
-function anyRestricted(s) {
+// withSaid: also the features closed by default (FEATURE_DEFAULTS: "story") -- only /api/policy
+// asks for those (a 1.8.1 app's grant); the games list / libkey never need a lookup for them
+function anyRestricted(s, withSaid = false) {
   const r = resolveAccess(s, null);
-  return Object.keys(r.features).length > 0 || Object.keys(r.games).length > 0;
+  const feats = Object.keys(r.features).filter((f) => withSaid || !ALWAYS_SAID.includes(f) || r.features[f] !== featureDefault(f)
+    || ((s && s.feature_defaults) || {})[f] !== undefined);
+  return feats.length > 0 || Object.keys(r.games).length > 0;
 }
 
 // defaults + an active grant -> the items that are NOT open for this machine:
@@ -479,7 +489,7 @@ function resolveAccess(s, grant, now = Date.now(), device = undefined) {
   const features = {}, games = {};
   const fd = (s && s.feature_defaults) || {}, gd = (s && s.game_defaults) || {};
   for (const f of FLAGS) {
-    const a = ACCESS.includes(fd[f]) ? fd[f] : "open";
+    const a = ACCESS.includes(fd[f]) ? fd[f] : featureDefault(f);
     if (a !== "open" && !(g && g.features.includes(f))) features[f] = a;
   }
   for (const [id, a] of Object.entries(gd)) {
@@ -583,7 +593,10 @@ async function writeGrant(db, code, value, by, now = Date.now(), expect = undefi
   return { changed: true, updated_at: value === null ? null : at };
 }
 
-function policyBody(fallbackMin, s, os = "", now = Date.now(), resolved = null) {
+// personal: the request carried a machine code (1.8+ apps): the features closed by default
+// (ALWAYS_SAID, "story") are named for it, "open" included. Without one (older apps, or no
+// database to look a grant up in) they are left out: those answers stay exactly as before.
+function policyBody(fallbackMin, s, os = "", now = Date.now(), resolved = null, personal = false) {
   // per OS the higher of the saved minimum and the env one (MIN_APP_VERSION / DEFAULT_MIN_APP):
   // a minimum can come from either place and the stricter wins
   const win = higherVersion(s.min_app_win, fallbackMin), mac = higherVersion(s.min_app_mac, fallbackMin);
@@ -599,8 +612,14 @@ function policyBody(fallbackMin, s, os = "", now = Date.now(), resolved = null) 
   if (s.notice && noticeActive(s.notice, now)) out.notice = s.notice;
   if (s.games_override && Object.keys(s.games_override).length) out.games_override = s.games_override;
   // per install access (resolveAccess): only what is not open, only when something is not
-  if (resolved && Object.keys(resolved.features).length) out.features = resolved.features;
-  if (resolved && Object.keys(resolved.games).length) out.games_access = resolved.games;
+  const r = resolved || resolveAccess(s, null);
+  const feats = { ...r.features };
+  for (const f of ALWAYS_SAID) {
+    if (personal) { if (!feats[f]) feats[f] = "open"; }  // (1.8.1 apps read "open" for these)
+    else if (feats[f] === featureDefault(f) && ((s && s.feature_defaults) || {})[f] === undefined) delete feats[f];
+  }
+  if (Object.keys(feats).length) out.features = feats;
+  if (r && Object.keys(r.games).length) out.games_access = r.games;
   return out;
 }
 
@@ -646,7 +665,7 @@ async function writeSetting(db, key, value, by, now = Date.now(), expect = undef
 module.exports = {
   PLATFORMS, GRANT_EXTRAS, releaseAssets, validateRollout, rolloutBucket, rolloutLive, rolloutOffer, appReleases, grantEarly,
   ACCESS, normalizeMachineCode, validateGrant, grantActive, readGrant, resolveAccess, gameAccess, listGrants, writeGrant,
-  anyRestricted, grantDeviceHash, claimGrantDevice, moveGrant,
+  anyRestricted, FEATURE_DEFAULTS, grantDeviceHash, claimGrantDevice, moveGrant,
   FLAGS, SETTING_KEYS, APP_REPO, cmpVersion, lowerVersion, higherVersion, settingVersions, UNTIL_RE, verifyAccess, adminEmails, linkOk, validNotice,
   noticeActive, validateSetting, readSettings, forgetSettings, policyBody, writeSetting,
   winReleaseExists, macLatestVersion, latestWinVersion, _certsCache: certsCache,

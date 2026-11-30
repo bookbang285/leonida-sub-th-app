@@ -66,11 +66,14 @@ export function toResponse(out, method) {
 // Cache API for their s-maxage (Cloudflare honours s-maxage on cache.put), so /api/releases
 // does not hit GitHub on every app start. The Cache API is a no-op on *.pages.dev; it works
 // on the custom domain.
-async function cached(context, compute) {
+// The cache key is the route's own parameters only (cacheKey(url)): other query parameters
+// never make a new key, so junk like ?x=1, ?x=2 ... cannot turn every request into a GitHub call.
+async function cached(context, compute, cacheKey) {
   const { request } = context;
   const cache = request.method === "GET" && typeof caches !== "undefined" && caches.default;
   if (!cache) return compute();
-  const key = new Request(new URL(request.url).toString(), { method: "GET" });
+  const url = new URL(request.url);
+  const key = new Request(cacheKey ? cacheKey(url) : url.toString(), { method: "GET" });
   try {
     const hit = await cache.match(key);
     if (hit) return hit;
@@ -85,10 +88,33 @@ async function cached(context, compute) {
 
 // route name (key of core routes) -> Pages `onRequest` handler (all methods: the core
 // answers 405 itself, exactly like the Vercel functions)
-export function pagesHandler(route, { edgeCache = false } = {}) {
+// /api/releases: only ?game matters (the base url in the answer follows the host: the origin
+// stays in the key)
+export function releasesCacheKey(url) {
+  return `${url.origin}${url.pathname}?game=${encodeURIComponent(query(url, "game"))}`;
+}
+
+// The API answers only on the site's own host (ALLOWED_HOSTS: comma-separated, for previews /
+// tests; localhost / 127.0.0.1 for `wrangler pages dev`). Any other host (the *.pages.dev
+// name, a domain pointed here by someone else) gets a plain 404. The back office is never
+// served on another host than www, whatever ALLOWED_HOSTS says.
+export const SITE_HOST = "www.leonidasubth.com";
+const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+export function hostAllowed(url, env, route) {
+  const h = url.hostname.toLowerCase();
+  if (LOCAL_HOSTS.includes(h) || h === SITE_HOST) return true;
+  if (route === "admin") return false;
+  const extra = String((env && env.ALLOWED_HOSTS) || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return extra.includes(h);
+}
+
+export function pagesHandler(route, { edgeCache = false, cacheKey = undefined } = {}) {
   return async function onRequest(context) {
     const { request, env } = context;
     const url = new URL(request.url);
+    if (!hostAllowed(url, env, route)) {
+      return toResponse(core.json(404, { message: "not found" }, { "Cache-Control": "no-store" }), request.method);
+    }
     const run = async () => toResponse(await core.handle(route, {
       method: request.method,
       query: (k) => query(url, k),
@@ -102,7 +128,7 @@ export function pagesHandler(route, { edgeCache = false } = {}) {
       subpath: [].concat((context.params && context.params.path) || []).join("/"),
       waitUntil: typeof context.waitUntil === "function" ? (p) => context.waitUntil(p) : undefined,
     }), request.method);
-    return edgeCache ? cached(context, run) : run();
+    return edgeCache ? cached(context, run, cacheKey) : run();
   };
 }
 

@@ -265,7 +265,20 @@ function validateComment(body, issue) {
   return !!m && t.k > 0 && !rejInBody && jsonlLines(m[1], "rejected", MAX_REJECTED) === t.k;
 }
 
+// The comment body alone is one of the app's continuation templates (checked before the issue
+// is fetched, so junk never costs a GitHub call); validateComment then checks it fits the issue.
+function commentShapeOk(body) {
+  if (typeof body !== "string" || !body || body.length > ISSUE_MAX) return false;
+  let m = CHUNK_COMMENT.exec(body);
+  if (m) {
+    const i = Number(m[1]), parts = Number(m[2]);
+    return i >= 2 && i <= parts && jsonlLines(m[3], "missed", MAX_LINES) >= 1;
+  }
+  m = REJ_COMMENT.exec(body);
+  return !!m && jsonlLines(m[1], "rejected", MAX_REJECTED) >= 1;
+}
+
 module.exports = {
   MISSED_LABEL, PROBLEM_LABEL, REJECTED_HEAD, MAX_LINES, MAX_REJECTED, ISSUE_MAX, OLD_GAME, NO_GAME, KNOWN_GAMES,
-  cplen, parseMissedTitle, validateReport, validateComment,
+  cplen, parseMissedTitle, validateReport, validateComment, commentShapeOk,
 };

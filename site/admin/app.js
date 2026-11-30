@@ -10,7 +10,11 @@ const FLAG_INFO = {
   auto_band: ["หากรอบซับอัตโนมัติ", "หากรอบซับเองทั้งตอนตั้งค่าและเบื้องหลัง — ปิดแล้วผู้ใช้ลากกรอบเอง"],
   reports: ["ส่งรายงาน", "ปุ่มรายงานประโยคที่แปลหลุดและแจ้งปัญหา"],
   fast_translate: ["แปลเร็ว (Google)", "แปลประโยคที่ไม่มีในคลัง — ปิดแล้วแสดงเฉพาะบรรทัดที่มีในคลัง"],
+  story: ["ดูเนื้อเรื่อง", "ปุ่ม ย้อนดูเนื้อเรื่อง (มือถือ) + หน้าเนื้อเรื่องในวง Wi-Fi — ค่าเริ่มต้น ซ่อน: เปิดให้เฉพาะเครื่องที่ปลดในหน้า ผู้ใช้ / สิทธิ์ (แอป 1.8.1 ขึ้นไป)"],
 };
+// a feature's default when nothing is saved (the server's FEATURE_DEFAULTS): open unless listed
+const FEATURE_DEFAULTS = { story: "hidden" };
+const defaultOf = (kind, id) => (kind === "feature" && FEATURE_DEFAULTS[id]) || "open";
 const GAME_NAMES = { gta6: "GTA VI", uncharted: "Uncharted 4", ff16: "Final Fantasy XVI", rdr2: "Red Dead Redemption 2" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -285,7 +289,7 @@ function spanText(week) {
 const ACCESS_NAMES = { open: "เปิดให้ทุกคน", locked: "ล็อก", hidden: "ซ่อน" };
 const EARLY_NAME = "ได้เวอร์ชันใหม่ก่อน";  // grant item "early": a staged rollout's audience "grants"
 function accessSelect(kind, id, value, name) {
-  const v = value || "open";
+  const v = value || defaultOf(kind, id);
   return `<select class="acc" data-act="default" data-kind="${kind}" data-id="${esc(id)}" aria-label="ใครใช้ได้: ${esc(name)}">${
     Object.entries(ACCESS_NAMES).map(([k, t]) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
 }
@@ -714,7 +718,7 @@ document.addEventListener("change", async (ev) => {
   const kind = sel.dataset.kind, id = sel.dataset.id, v = sel.value;
   const key = kind === "feature" ? "feature_defaults" : "game_defaults";
   const cur = { ...(state.settings[key] || {}) };
-  const was = cur[id] || "open";
+  const was = cur[id] || defaultOf(kind, id);
   if (v !== "open" && was === "open") {
     const n = losing(kind, id);
     const name = kind === "feature" ? FLAG_INFO[id][0] : ((state.games.find((x) => x.id === id) || {}).title || id);
@@ -722,7 +726,7 @@ document.addEventListener("change", async (ev) => {
       `เครื่องที่จะเสียสิทธิ์ (7 วันล่าสุด, ไม่นับเครื่องที่ปลดไว้): ประมาณ ${nf(n)} เครื่อง${kind === "game" ? "\nเกมที่ล็อกจะโหลดคลังไม่ได้ (เซิร์ฟเวอร์ไม่ให้กุญแจ) — คนที่เล่นอยู่ใช้ต่อได้จนปิดโปรแกรม" : ""}`, ACCESS_NAMES[v]);
     if (!ok) { sel.value = was; return; }
   }
-  if (v === "open") delete cur[id]; else cur[id] = v;
+  if (v === defaultOf(kind, id)) delete cur[id]; else cur[id] = v;  // the default is not stored
   if (await save(key, Object.keys(cur).length ? cur : null)) show(kind === "feature" ? "features" : "games");
   else sel.value = was;
 });

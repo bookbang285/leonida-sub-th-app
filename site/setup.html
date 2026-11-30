@@ -113,6 +113,10 @@ h2{font-size:clamp(21px,2.6vw,27px);font-weight:600;line-height:1.4;margin:48px 
 .jump button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .stage.is3d canvas{display:block}
 .stage.is3d svg{display:none}
+.btn3d{position:absolute;right:10px;bottom:10px;font:inherit;font-size:13px;font-weight:500;padding:4px 14px;border-radius:999px;background:rgba(11,17,32,.86);border:1px solid var(--line2);color:var(--ink);cursor:pointer}
+.btn3d:hover,.btn3d:focus-visible{border-color:var(--accent);color:var(--accent)}
+.btn3d[disabled]{opacity:.6;cursor:progress}
+.stage.is3d .btn3d{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:6px 8px 4px;color:var(--dim);font-size:13px}
 .legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .steps{list-style:none;counter-reset:s}
@@ -257,6 +261,7 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
     <div class="wire">
       <div class="stage" id="stage">
         <div class="scene"><canvas id="c3d" aria-hidden="true"></canvas><div id="tags3d" aria-hidden="true"></div><span class="chip3" id="chip3"></span></div>
+        <button type="button" class="btn3d" id="btn3d">ดูภาพ 3 มิติ</button>
         <svg viewBox="0 0 720 470" id="svg" aria-hidden="true">
           <defs>
             <linearGradient id="g-ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fa"/><stop offset="1" stop-color="#c9d0dc"/></linearGradient>
@@ -386,8 +391,6 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
     <p class="notice">คำแปลไทยทั้งหมดจัดทำโดยทีม Leonida Sub TH ใช้ได้เฉพาะในโปรแกรมนี้ กรุณาอย่านำไปเผยแพร่ต่อ · GTA VI เป็นเครื่องหมายการค้าของ Rockstar Games</p>
   </div>
 </footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/assets/setup3d.js?v=20261126c"></script>
 <script>
 (function () {
   "use strict";
@@ -638,12 +641,40 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
   }
 
   var has3d = false;
-  try { has3d = !!(window.Setup3D && window.Setup3D.init($("c3d"), $("tags3d"))); } catch (e) { has3d = false; }
-  if (has3d) $("stage").classList.add("is3d");
+  // The 3D scene needs three.js from a CDN: it is loaded only when the reader asks for it
+  // (button "ดูภาพ 3 มิติ"); until then the page makes no request to another site and shows the
+  // drawing. TODO(owner): self-host three.min.js under /assets or add its SRI hash
+  // (integrity="sha384-...") -- neither could be done offline here.
+  var THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  var SETUP3D_URL = "/assets/setup3d.js?v=20261126c";
+  function addScript(src, cross) {
+    return new Promise(function (ok, bad) {
+      var el = document.createElement("script");
+      el.src = src;
+      if (cross) { el.crossOrigin = "anonymous"; el.referrerPolicy = "no-referrer"; }
+      el.onload = ok; el.onerror = bad;
+      document.body.appendChild(el);
+    });
+  }
+  function load3d() {
+    var b = $("btn3d");
+    if (has3d || b.disabled) return;
+    b.disabled = true; b.textContent = "กำลังโหลดภาพ 3 มิติ…";
+    (window.THREE ? Promise.resolve() : addScript(THREE_URL, true))
+      .then(function () { return window.Setup3D ? null : addScript(SETUP3D_URL, false); })
+      .then(function () {
+        try { has3d = !!(window.Setup3D && window.Setup3D.init($("c3d"), $("tags3d"))); } catch (e) { has3d = false; }
+        if (!has3d) throw new Error("no 3d");
+        $("stage").classList.add("is3d");
+        render(false);
+      })
+      .catch(function () { b.disabled = false; b.textContent = "โหลดภาพ 3 มิติไม่ได้ — ลองอีกครั้ง"; });
+  }
+  $("btn3d").addEventListener("click", load3d);
   // how far the reader is through the steps: 2.4 = step 3 is 40% scrolled past the reading line
   // ?f=2.5 pins the scene at that point of the steps, full window (for checking the pictures)
   var dbgF = /[?&]f=([\d.]+)/.exec(location.search);
-  if (dbgF) { $("stage").style.cssText = "position:fixed;inset:0;z-index:99;border-radius:0"; $("c3d").style.cssText = "height:100%;aspect-ratio:auto"; }
+  if (dbgF) { $("stage").style.cssText = "position:fixed;inset:0;z-index:99;border-radius:0"; $("c3d").style.cssText = "height:100%;aspect-ratio:auto"; setTimeout(load3d, 0); }
   function track() {
     if (!has3d) return;
     if (dbgF) { window.Setup3D.progress(parseFloat(dbgF[1]), true); return; }
@@ -720,6 +751,7 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
       "<div><dt>โปรแกรมขึ้นครบแต่ซับไทยไม่ขึ้น</dt><dd>เปิดซับอังกฤษในเกม แล้วลากกรอบใหม่ให้ครอบบรรทัดซับอังกฤษพอดี ถ้าใช้แอปทีวี ดูว่าขึ้นข้อความสีเขียวว่าเชื่อมกับคอมแล้ว</dd></div>" +
       '</dl></div></li><li class="step" style="counter-increment:none"><div class="done"><b>เสร็จแล้ว</b><p>ครั้งต่อไปที่จะเล่น ไม่ต้องต่อสายใหม่ แค่เปิดคอม เปิดโปรแกรม แล้วเล่นได้เลย ถ้าติดขั้นไหน ถามได้ที่ <a href="https://discord.gg/qJYg4GHdJj" target="_blank" rel="noopener">Discord ของเรา</a> ห้อง ถาม-ตอบ</p></div></li>';
     if (io) io.disconnect();
+    io = null;
     if (!has3d) io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (e.isIntersecting) paint(Math.min([].indexOf.call($("steps").children, e.target), cur.list.length - 1));

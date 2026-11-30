@@ -421,6 +421,24 @@ async function recordLibkey(db, args) {
 }
 
 const allowIssue = limiter(6, HOUR);
+// Every report created on one (Thai) day, all IPs together, counted in D1 (table report_count,
+// docs/usage-stats.md): over ISSUES_PER_DAY -> 429 {code: "daily_cap"} (the app says "ลองใหม่
+// พรุ่งนี้"). One atomic upsert per accepted report; no table / no binding / D1 down = not counted
+// (the per-IP limit still holds) -- a report is never lost to a missing table.
+const ISSUES_PER_DAY = 300;
+const COUNT_ISSUE = "INSERT INTO report_count (day, n) VALUES (?1, 1) "
+  + "ON CONFLICT (day) DO UPDATE SET n = n + 1 RETURNING n";
+async function issueDayCount(env, now = Date.now()) {
+  const db = usageDb(env);
+  if (!db) return null;
+  try {
+    const r = await db.prepare(COUNT_ISSUE).bind(usageDay(now)).first();
+    const n = r && Number(r.n);
+    return Number.isFinite(n) ? n : null;
+  } catch (_) {
+    return null;
+  }
+}
 // per-install unlock lookups (?u= on /api/policy and /api/games, i on /api/libkey): per IP, in
 // memory only -- slows guessing (ids are 128-bit random anyway); the id is never stored
 // (no lookup limiter: machine codes are 128-bit random, guessing one is not a thing; and lookup
@@ -429,9 +447,9 @@ const allowIssue = limiter(6, HOUR);
 // {resolved, unavailable, personal, grant}. Everything open = no lookup at all (the old
 // behaviour, cache headers included). The code is used only for the grants SELECT: never
 // stored, logged or echoed. device: the libkey device hash (a bound grant applies only there).
-async function accessFor(c, s, device = undefined) {
+async function accessFor(c, s, device = undefined, withSaid = false) {
   const open = { resolved: admin.resolveAccess(s, null), unavailable: false, personal: false, grant: null };
-  if (!admin.anyRestricted(s)) return open;
+  if (!admin.anyRestricted(s, withSaid)) return open;
   const db = usageDb(c.env);
   const code = admin.normalizeMachineCode(typeof c.header === "function" ? c.header("x-machine-code") : "");
   if (!code || !db) return open;
@@ -463,6 +481,31 @@ const isPlainMove = (g) => g && typeof g === "object" && Object.keys(g).length =
 const isPlainUnbind = (g) => g && typeof g === "object" && Object.keys(g).length === 1 && g.unbind === true;
 const knownGameIds = async (env) => { try { const l = await gamesList(env); return l ? l.map((g) => g.id) : null; } catch (_) { return null; } };
 
+// The library pack asset ids (LIB_ASSET names on non-draft releases) from the releases list,
+// kept in memory per instance: /api/asset serves only these. A list older than
+// ASSET_MISS_REFRESH_MS is fetched again when an id is not on it (a release made since);
+// otherwise an unknown id is answered from memory.
+const ASSET_IDS_TTL_MS = 300 * 1000;
+const ASSET_MISS_REFRESH_MS = 60 * 1000;
+let assetIdsKept = null;  // {at, ids: Set<string>}
+async function libAssetIds(env, wanted, now = Date.now()) {
+  const k = assetIdsKept;
+  const fresh = k && now - k.at < ASSET_IDS_TTL_MS;
+  if (fresh && (k.ids.has(wanted) || now - k.at < ASSET_MISS_REFRESH_MS)) return k.ids;
+  const r = await gh(env, `/repos/${REPO}/releases?per_page=100`);
+  if (!r.ok) throw httpError(502, "upstream");
+  const data = await r.json();
+  const ids = new Set();
+  for (const rel of Array.isArray(data) ? data : []) {
+    if (!rel || rel.draft || !String(rel.tag_name || "").startsWith("lib-")) continue;
+    for (const a of rel.assets || []) {
+      if (a && LIB_ASSET.test(String(a.name || "")) && /^\d{1,15}$/.test(String(a.id))) ids.add(String(a.id));
+    }
+  }
+  assetIdsKept = { at: now, ids };
+  return ids;
+}
+
 // where the back office page is served (a write's Origin when Sec-Fetch-Site is missing)
 const ADMIN_ORIGINS = ["https://www.leonidasubth.com"];
 const allowComment = limiter(20, HOUR);
@@ -477,7 +520,10 @@ const allowComment = limiter(20, HOUR);
 //   waitUntil(promise)  optional (Pages): finish work after the response
 //   header(k) -> string ("" when absent)  request header (only /api/usage reads Authorization)
 const allowUsageReport = limiter(30, HOUR);  // per IP, in memory only (never stored)
-const INSERT_DAILY = "INSERT OR REPLACE INTO daily (day, id, data) VALUES (?1, ?2, ?3)";
+// an upsert that writes nothing when the day's row is already the same (D1 bills rows written)
+const INSERT_DAILY = "INSERT INTO daily (day, id, data) VALUES (?1, ?2, ?3) "
+  + "ON CONFLICT (day, id) DO UPDATE SET data = excluded.data WHERE daily.data IS NOT excluded.data";
+const WRITE_DAYS_MAX = 2;  // rows written per /api/usage-report request
 
 // GET /api/usage key: ?key=<USAGE_KEY> or Authorization: Bearer <USAGE_KEY>
 function usageKeyOf(c) {
@@ -494,11 +540,10 @@ const routes = {
     const id = c.query("id");
     if (!/^\d{1,15}$/.test(id)) return json(400, { message: "bad id" });
     try {
-      const meta = await gh(c.env, `/repos/${REPO}/releases/assets/${id}`);
-      if (meta.status === 404) return json(404, { message: "not found" });
-      if (!meta.ok) throw httpError(502, "upstream");
-      const a = await meta.json();
-      if (!LIB_ASSET.test(String(a.name || ""))) return json(404, { message: "not found" });
+      // only ids of library packs on the releases list (kept in memory): an unknown id costs at
+      // most one list refresh per ASSET_MISS_REFRESH_MS, never a GitHub call per request
+      const ids = await libAssetIds(c.env, id);
+      if (!ids.has(id)) return json(404, { message: "not found" }, { "Cache-Control": "public, max-age=60" });
       const r = await gh(c.env, `/repos/${REPO}/releases/assets/${id}`, {
         headers: { Accept: "application/octet-stream" },
         redirect: "manual",
@@ -526,6 +571,8 @@ const routes = {
           || (p.token !== undefined && typeof p.token !== "string")) {
         return json(422, { message: "invalid comment" });
       }
+      // the template first: a body the app never sends costs no GitHub call
+      if (!reports.commentShapeOk(body)) return json(422, { message: "invalid comment" });
       if (p.token !== undefined) {
         const ok = await checkReportToken(c.env, n, p.token);
         if (ok === false) return json(403, { message: "not allowed" });
@@ -559,7 +606,7 @@ const routes = {
 
   // POST /api/libkey {v, g, l, pub, i?} -> 200 libkey.bin {g, l, eph, box} for apps >= 1.7.0.
   // 426 old/malformed app version, 503 no/malformed LIBKEY_MASTER or LIBKEY_PEPPER, 400 bad g/l/pub/i, 429 over 10/hour per
-  // IP (memory) or 20/day per device id did = hex(sha256(pub))[:32] (D1 USAGE_DB, when bound).
+  // IP (memory) or 20/day per device id did = hex(sha256(pub))[:32] (D1 USAGE_DB). No USAGE_DB -> 503.
   // One D1 row per answer (day, did, game, lib, app, country) -- no IP, no install id.
   async libkey(c) {
     const NS = { "Cache-Control": "no-store" };
@@ -584,6 +631,8 @@ const routes = {
       const did = hex(await subtle().digest("SHA-256", pubBytes)).slice(0, 32);
       const day = usageDay();
       const db = usageDb(c.env);
+      // no database = the game lock below cannot be checked: never a key then (fail closed)
+      if (!db) return json(503, { message: "ลองใหม่ภายหลัง", code: "try_later" }, NS);
       if (db) {
         const n = await libkeyCountToday(db, day, did);
         if (n !== null && n >= LIBKEY_PER_DAY) return json(429, { message: "too many requests" }, NS);
@@ -634,6 +683,11 @@ const routes = {
       const p = validateIssue(await c.readJson(JSON_LIMIT));
       if (!p) return json(422, { message: "invalid report" });
       if (!allowIssue(c.ip)) return json(429, { message: "too many reports" });
+      const today = await issueDayCount(c.env);
+      if (today !== null && today > ISSUES_PER_DAY) {
+        return json(429, { message: "วันนี้มีรายงานเข้ามาครบแล้ว ลองใหม่พรุ่งนี้", code: "daily_cap" },
+          { "Cache-Control": "no-store" });
+      }
       // a label missing in the repo answers 422: retry with the kind label only, then with none,
       // so a report is never lost (fetch_reports still files it by the game in its text)
       const tries = [p.labels, [p.labels[0]], undefined];
@@ -680,9 +734,12 @@ const routes = {
     const os = c.query("os");
     // X-Machine-Code (1.8 apps, always, whatever usage_stats says): only to resolve that machine's
     // unlocks, and only while some default is locked / hidden -- never stored, never logged
-    const acc = await accessFor(c, s);
+    // withSaid: the story feature (closed unless granted) is looked up for a 1.8+ machine code
+    const acc = await accessFor(c, s, undefined, true);
+    // a 1.8+ app (it sends its machine code): named features ("story") are always said to it
+    const sentCode = !!admin.normalizeMachineCode(typeof c.header === "function" ? c.header("x-machine-code") : "");
     const body = admin.policyBody(minApp(c.env), acc.unavailable ? Object.defineProperty({ ...s }, "unavailable", { value: true }) : s,
-      os === "win" || os === "mac" ? os : "", Date.now(), acc.resolved);
+      os === "win" || os === "mac" ? os : "", Date.now(), acc.resolved, acc.personal || sentCode);
     // staged rollout ("ทยอยปล่อย"): an early build for this machine (1.8 apps: X-Machine-Code;
     // old apps send none and never get one). The code is only hashed / looked up, never kept.
     const rolling = !body.settings_unavailable && admin.rolloutLive(s.rollout);
@@ -699,7 +756,7 @@ const routes = {
       }
     }
     // the answer may differ per machine (restricted defaults, a rollout running): never cached
-    const restricted = admin.anyRestricted(s);
+    const restricted = admin.anyRestricted(s) || acc.personal || sentCode;
     return json(200, body, { "Cache-Control": counted || restricted || rolling || body.settings_unavailable ? "no-store"
       : "public, s-maxage=60, stale-while-revalidate=60" });
   },
@@ -733,7 +790,9 @@ const routes = {
       if (!allowUsageReport(c.ip)) return json(429, { message: "too many requests" }, NS);
       const db = usageDb(c.env);
       if (!db) return { status: 204, headers: NS, body: null };
-      for (const d of p.days) {
+      // at most WRITE_DAYS_MAX rows per request (the newest days; 1.8.1+ apps send 2 at a time)
+      const write = p.days.slice().sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)).slice(-WRITE_DAYS_MAX);
+      for (const d of write) {
         await db.prepare(INSERT_DAILY).bind(d.day, p.i, usageReport.rowData(p, d)).run();
       }
       return { status: 204, headers: NS, body: null };
@@ -1004,7 +1063,7 @@ module.exports = {
   httpError, token, gh, json, fail, parseJsonObject, limiter, minApp, validateIssue, handle,
   reportToken, checkReportToken, validateComment: reports.validateComment,
   usageDay, usageRecord, recordUsage, usageStats, INSERT_SEEN, INSERT_DAILY, usageKeyOf, admin,
-  _forgetGames: () => { gamesKept = null; },
-  LIBKEY_MIN_APP, INSERT_LIBKEY, libkeyWrap,
+  _forgetGames: () => { gamesKept = null; assetIdsKept = null; },
+  LIBKEY_MIN_APP, INSERT_LIBKEY, libkeyWrap, ISSUES_PER_DAY, COUNT_ISSUE,
   GAMES_PATH, GAMES_MAX_BYTES, GAMES_MAX, TITLE_MAX, parseGamesFile,
 };
