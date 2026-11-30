@@ -6,9 +6,15 @@
   "image": "assets/guide/guide-start.png"
  },
  {
+  "id": "guide-install",
+  "title": "ติดตั้งและเปิดครั้งแรก",
+  "summary_th": "แตกไฟล์ zip แล้วเปิด LeonidaSubTH.exe · จอสีฟ้า Windows protected your PC: More info → Run anyway\nเปิดครั้งแรกตอบ 2 ข้อ: เล่นแบบไหน ดูซับที่จอไหน",
+  "image": null
+ },
+ {
   "id": "guide-connect",
   "title": "ต่อเครื่อง",
-  "summary_th": "การ์ดแคปเจอร์: PS5 → HDMI IN, USB 3.0 เข้าคอม, ปิด HDCP ที่ PS5 · หรือใช้ PS Remote Play\nทีวีที่ต่อ HDMI OUT ของการ์ดไม่มีซับไทย ซับขึ้นที่จอคอมเท่านั้น",
+  "summary_th": "การ์ดแคปเจอร์: PS5 → HDMI IN, USB 3.0 เข้าคอม, ปิด HDCP ที่ PS5 · หรือใช้ PS Remote Play\nทีวีที่ต่อ HDMI OUT ของการ์ดเห็นแค่ภาพเกม — ซับบนทีวีใช้แอปทีวี (Android / Samsung / LG) หรือมือถือ",
   "image": "assets/guide/guide-connect.png"
  },
  {
@@ -68,8 +74,14 @@
  {
   "id": "guide-mobile",
   "title": "มือถือ / iPad",
-  "summary_th": "ต่อ Wi-Fi เดียวกัน กด เปิดเว็บซับ + QR แล้วสแกน\nครั้งแรกกดอนุญาต Firewall ให้โปรแกรม",
+  "summary_th": "ต่อ Wi-Fi เดียวกัน กด เปิดเว็บซับ + QR แล้วสแกน\nครั้งแรกกดอนุญาต Firewall ให้โปรแกรม · ค้างที่ รอซับ: ดูข้อความกลางจอแล้วแก้ที่คอม",
   "image": "assets/guide/guide-mobile.png"
+ },
+ {
+  "id": "guide-tv",
+  "title": "ทีวี (แอปทีวี)",
+  "summary_th": "แอปทีวี Android TV / Google TV, Samsung, LG วางซับไทยทับภาพเกมบนทีวี\nเปิดเว็บซับ + QR แล้วใส่ IP ของคอมในแอปทีวี · วิธีลง: www.leonidasubth.com/tv",
+  "image": null
  },
  {
   "id": "guide-hotkeys",
@@ -81,6 +93,18 @@
   "id": "guide-troubleshoot",
   "title": "แก้ปัญหา",
   "summary_th": "จอดำ: ปิด HDCP · USB 3.0 · ปิดโปรแกรมอื่นที่ใช้การ์ด — มีวิธีแก้สีซีด ภาพหน่วง 4K ด้วย\nไม่มีเสียงเกม: Audio Output Mode: Output desktop audio หรือ Monitor and Output",
+  "image": null
+ },
+ {
+  "id": "guide-firewall",
+  "title": "มือถือ / ทีวีเชื่อมไม่ได้ (ไฟร์วอลล์)",
+  "summary_th": "กด แก้ไฟร์วอลล์ให้ ในการ์ด มือถือ / ทีวี แล้วกด Yes ที่หน้าต่างของ Windows\nไม่สำเร็จ: อนุญาต LeonidaSubTH ใน Allow an app through Windows Firewall (ติ๊ก Private)",
+  "image": null
+ },
+ {
+  "id": "guide-fullscreen",
+  "title": "ซับลอยไม่ขึ้นทับเกมเต็มจอ",
+  "summary_th": "เกมบนคอมแบบ Exclusive Fullscreen: ซับลอยทับไม่ได้\nในเกมตั้ง Display Mode เป็น Borderless หรือ Windowed Fullscreen",
   "image": null
  },
  {

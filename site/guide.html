@@ -154,6 +154,15 @@ kbd{display:inline-grid;place-items:center;min-width:32px;padding:0 7px;border-r
 footer{margin-top:80px;padding:28px 0 36px;border-top:1px solid var(--line);color:var(--dim);font-size:13.5px}
 footer a{color:var(--muted)}
 footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
+.steps figure,.steps .todo{margin-top:10px}
+.todo{margin:10px 0 0;max-width:620px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line2);color:var(--muted);font-size:14px;line-height:1.6;background:none}
+.path{display:inline-block;font-size:14.5px;padding:0 8px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)}
+.go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 20px;border-radius:10px;font-weight:500;font-size:16px;text-decoration:none;color:#fff;background:var(--accent-bg)}
+.go:hover{background:#1d4ed8}
+.reasons{margin-top:10px;display:grid;gap:8px}
+.reasons div{padding:10px 14px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.reasons dt{font-weight:500;color:var(--ink)}
+.reasons dd{color:var(--muted);font-size:15px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toc-fab{transition:none}}
 @media (max-width:480px){.ui{white-space:normal}.toc,.quick{padding:16px}.steps>li{padding-left:40px}.check{padding-left:40px}}
 </style>
@@ -195,6 +204,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
       <h3>เริ่มต้น</h3>
       <ol>
         <li><a href="#guide-start">ภาพรวม</a></li>
+        <li><a href="#guide-install">ติดตั้งและเปิดครั้งแรก</a></li>
         <li><a href="#guide-connect">ต่อเครื่อง</a></li>
         <li><a href="#guide-capture">ตั้ง OBS ให้เห็นภาพเกม</a></li>
         <li><a href="#guide-projector">เปิดภาพเต็มจอ (Projector)</a></li>
@@ -214,11 +224,14 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
       <ol>
         <li><a href="#guide-subwin">จอซับแยก + สตรีมผ่าน OBS</a></li>
         <li><a href="#guide-mobile">มือถือ / iPad</a></li>
+        <li><a href="#guide-tv">ทีวี (แอปทีวี)</a></li>
       </ol>
       <h3>อ้างอิง</h3>
       <ol>
         <li><a href="#guide-hotkeys">คีย์ลัด</a></li>
         <li><a href="#guide-troubleshoot">แก้ปัญหา (จอดำ ไม่มีเสียง ฯลฯ)</a></li>
+        <li><a href="#guide-firewall">มือถือ / ทีวีเชื่อมไม่ได้ (ไฟร์วอลล์)</a></li>
+        <li><a href="#guide-fullscreen">ซับลอยไม่ขึ้นทับเกมเต็มจอ</a></li>
         <li><a href="#guide-report">รายงานแปลหลุด / แจ้งปัญหา</a></li>
         <li><a href="#guide-share">คัดลอกการตั้งค่าให้เพื่อน</a></li>
         <li><a href="#guide-update">อัปเดต + มีอะไรใหม่</a></li>
@@ -248,18 +261,53 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
   </ol>
 </section>
 
+<section class="topic" id="guide-install">
+  <h2><small>02</small>ติดตั้งและเปิดครั้งแรก</h2>
+  <p class="intro">สำหรับ Windows 10/11 · ใช้ Mac? ดู <a href="mac.html#first">เปิดครั้งแรกบน Mac</a> และ <a href="mac.html#perm">เปิดสิทธิ์ Screen Recording</a></p>
+  <ol class="steps">
+    <li><span class="n">1</span>กดปุ่ม <b>ดาวน์โหลดฟรี</b> (Windows) ที่<a href="index.html#download">หน้าแรก</a> ได้ไฟล์ <b>LeonidaSubTH.zip</b><figure class="todo" data-todo="todo-install-download" role="img" aria-label="ยังไม่มีภาพจริง: ปุ่มดาวน์โหลดฟรีบนหน้าแรกของเว็บที่ปล่อยจริง">ยังไม่มีภาพของขั้นนี้ (ปุ่มดาวน์โหลดฟรีบนหน้าแรกของเว็บที่ปล่อยจริง)</figure></li>
+    <li><span class="n">2</span>คลิกขวาไฟล์ zip เลือก <b>Extract All…</b> แล้วกด <b>Extract</b><figure class="todo" data-todo="todo-win-extract" role="img" aria-label="ยังไม่มีภาพจริง: เมนูคลิกขวา Extract All ของไฟล์ LeonidaSubTH.zip ใน Windows">ยังไม่มีภาพของขั้นนี้ (เมนูคลิกขวา Extract All ของไฟล์ LeonidaSubTH.zip ใน Windows)</figure></li>
+    <li><span class="n">3</span>เปิดโฟลเดอร์ <b>LeonidaSubTH</b> แล้วดับเบิลคลิก <b>LeonidaSubTH.exe</b><figure class="todo" data-todo="todo-win-exe" role="img" aria-label="ยังไม่มีภาพจริง: โฟลเดอร์ LeonidaSubTH ที่แตกแล้ว มีไฟล์ LeonidaSubTH.exe">ยังไม่มีภาพของขั้นนี้ (โฟลเดอร์ LeonidaSubTH ที่แตกแล้ว มีไฟล์ LeonidaSubTH.exe)</figure></li>
+    <li><span class="n">4</span>ถ้าขึ้นจอสีฟ้า <b>Windows protected your PC</b>: กด <b>More info</b> แล้วกด <b>Run anyway</b><ul class="sub"><li>Windows เตือนเพราะโปรแกรมยังไม่ได้ซื้อใบรับรองผู้พัฒนา ไฟล์ที่โหลดจากเว็บนี้ปลอดภัย</li><li>อ่านเรื่องนี้จาก Microsoft: <a href="https://support.microsoft.com/en-us/help/4013218" target="_blank" rel="noopener">App &amp; browser control</a></li></ul><figure class="todo" data-todo="todo-win-smartscreen" role="img" aria-label="ยังไม่มีภาพจริง: จอสีฟ้า Windows protected your PC หลังกด More info มีปุ่ม Run anyway">ยังไม่มีภาพของขั้นนี้ (จอสีฟ้า Windows protected your PC หลังกด More info มีปุ่ม Run anyway)</figure></li>
+    <li><span class="n">5</span>โปรแกรมถามว่าคุณเล่นแบบไหน และดูซับที่จอไหน: เลือกข้อที่ใกล้ที่สุด แล้วกด <span class="ui">ถัดไป</span> (ไม่แน่ใจ กด <span class="ui">ข้าม</span> ได้ เปลี่ยนทีหลังได้ที่ตั้งค่า)<figure class="narrow"><img src="assets/guide/guide-install-firstrun.png?v=20261129" width="960" height="779" loading="lazy" alt="หน้าต่างเปิดครั้งแรก 1 / 3 คุณเล่นเกมแบบไหน: เล่นบนคอมเครื่องนี้, PS5 ผ่าน PS Remote Play, เครื่องเกม + การ์ดแคปเจอร์ ดูภาพใน OBS, เครื่องเกม + การ์ดแคปเจอร์ ให้โปรแกรมอ่านจากการ์ดตรง ๆ และปุ่มข้าม ถัดไป"></figure></li>
+  </ol>
+  <details>
+    <summary>ขึ้นว่า An Application Control policy has blocked this file</summary>
+    <div class="more">
+      <p class="note">ข้อความนี้มาจาก <b>Smart App Control</b> ของ Windows 11 ซึ่งบล็อกโปรแกรมที่ยังไม่มีลายเซ็นผู้พัฒนา</p>
+  <ol class="steps">
+    <li><span class="n">1</span>ลบโฟลเดอร์ LeonidaSubTH ที่แตกไว้</li>
+    <li><span class="n">2</span>คลิกขวาไฟล์ zip เลือก <b>Properties</b> ติ๊ก <b>Unblock</b> แล้วกด <b>OK</b><figure class="todo" data-todo="todo-win-unblock" role="img" aria-label="ยังไม่มีภาพจริง: หน้าต่าง Properties ของไฟล์ zip ที่ติ๊ก Unblock">ยังไม่มีภาพของขั้นนี้ (หน้าต่าง Properties ของไฟล์ zip ที่ติ๊ก Unblock)</figure></li>
+    <li><span class="n">3</span>แตกไฟล์ใหม่ แล้วเปิด LeonidaSubTH.exe อีกครั้ง</li>
+  </ol>
+      <div class="tips warn">
+        <h3>ยังไม่ได้: ปิด Smart App Control (อ่านก่อนทำ)</h3>
+        <ul>
+          <li>เปิด <span class="path">Windows Security › App &amp; browser control › Smart App Control</span> แล้วเลือก <b>Off</b></li>
+          <li>Windows บางรุ่นปิดแล้ว<b>เปิดกลับไม่ได้</b>ถ้าไม่รีเซ็ตเครื่อง ตัดสินใจก่อนทำ · ข้อมูลจาก Microsoft: <a href="https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003" target="_blank" rel="noopener">Smart App Control FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+  <details>
+    <summary>เปิดไฟล์แล้วเห็นโฟลเดอร์ LeonidaSubTH.app, Contents, MacOS</summary>
+    <div class="more">ไฟล์นั้นเป็นเวอร์ชัน Mac กลับไปที่<a href="index.html#download">หน้าแรก</a> แล้วกดปุ่ม <b>ดาวน์โหลดฟรี</b> ของ Windows แทน (ขั้นตอน Finder / Applications เป็นของ Mac ข้ามได้)</div>
+  </details>
+</section>
+
 <section class="topic" id="guide-connect">
-  <h2><small>02</small>ต่อเครื่อง</h2>
+  <h2><small>03</small>ต่อเครื่อง</h2>
   <p class="intro">ภาพเกมต้องขึ้นบนจอคอมก่อน โปรแกรมจึงอ่านซับได้ เลือกทางที่ตรงกับคุณ</p>
   <div class="fork">
     <div><b>การ์ดแคปเจอร์</b>ทำตามหัวข้อนี้ต่อ แล้วไป <a href="#guide-capture">ตั้ง OBS</a></div>
     <div><b>PS Remote Play</b>เปิดแอป PS Remote Play บนคอมแล้วต่อ PS5 จากนั้นข้ามไป <a href="#guide-window">ให้ซับขึ้น</a></div>
   </div>
   <div class="tips warn" id="tv-no-subs">
-    <h3>สำคัญ: ทีวีที่ต่อ HDMI OUT ของการ์ดไม่มีซับไทย</h3>
+    <h3>ทีวีที่ต่อ HDMI OUT ของการ์ด: ภาพไม่ผ่านคอม ซับไทยจึงไม่ติดมาเอง</h3>
     <ul>
-      <li>ภาพที่ HDMI OUT ส่งจากการ์ดไปทีวีตรง ๆ ไม่ผ่านคอม ซับไทยขึ้นที่จอคอม จอซับแยก และมือถือเท่านั้น</li>
-      <li>อยากเห็นซับบนทีวี: ต่อทีวีเข้าคอม (การ์ดจอ) ใช้เป็นจอคอม (<kbd>Win</kbd> + <kbd>P</kbd> → Duplicate หรือ Extend) แล้วเปิด<a href="#guide-projector">ภาพเต็มจอ</a>บนทีวี</li>
+      <li><b>แอปทีวี</b> (Android TV / Google TV, Samsung, LG) วางซับไทยทับภาพเกมบนทีวีได้ ดู<a href="/tv">วิธีลงแอปทีวี</a></li>
+      <li>หรือดูซับบน<a href="#guide-mobile">มือถือ / iPad</a> วางข้างทีวี</li>
+      <li>หรือต่อสาย HDMI จากคอม (การ์ดจอ) ไปทีวี ใช้ทีวีเป็นจอคอม (<kbd>Win</kbd> + <kbd>P</kbd> → Duplicate หรือ Extend) แล้วเปิด<a href="#guide-projector">ภาพเต็มจอ</a>บนทีวี</li>
     </ul>
   </div>
   <figure><a href="assets/guide/guide-connect.png?v=20261122d"><img src="assets/guide/guide-connect.png?v=20261122d" width="2061" height="921" loading="lazy" alt="แผนผัง: PS5 (HDCP: ปิด, หมายเลข 2) ต่อสาย HDMI เข้าช่อง HDMI IN ของการ์ดแคปเจอร์ (หมายเลข 1) การ์ดต่อ USB 3.0 เข้าคอม การ์ดแบบกล่องมีช่อง HDMI OUT ต่อทีวีได้ (ไม่บังคับ) แต่ทีวีเห็นแค่ภาพเกม ไม่มีซับไทย บนคอมเปิดหน้าต่าง Projector ของซอร์สการ์ด (Open Source Projector) ที่มีภาพเกม กรอบ F2 ครอบบรรทัดซับอังกฤษ และซับไทยลอยอยู่ด้านบน · กรอบด้านล่าง (หมายเลข 1): การ์ดแบบแท่ง เสียบ HDMI ฝั่งหนึ่ง สาย USB อีกฝั่ง ไม่มี HDMI OUT"></a><figcaption>แผนผังอธิบาย ไม่ใช่หน้าจอจริง</figcaption></figure>
@@ -267,7 +315,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
     <li><span class="n">1</span><b>ต่อสาย</b> — HDMI จาก PS5 → <b>HDMI IN</b> ของการ์ด · USB จากการ์ด → <b>USB 3.0</b> ที่ตัวคอม
       <ul class="sub">
         <li>การ์ดแบบแท่ง ต่อเหมือนกัน (ไม่มี HDMI OUT → เล่นจากจอคอม)</li>
-        <li>ต่อทีวีที่ HDMI OUT ได้ แต่ทีวี<a href="#tv-no-subs">ไม่มีซับไทย</a></li>
+        <li>ต่อทีวีที่ HDMI OUT ได้ ซับบนทีวีใช้<a href="#tv-no-subs">แอปทีวี</a></li>
         <li>USB 3.0 มักเป็นช่องสีฟ้าหรือมีสัญลักษณ์ SS · อย่าเสียบผ่าน hub</li>
       </ul></li>
     <li><span class="n">2</span><b>ปิด HDCP</b> — PS5: <b>Settings → System → HDMI</b> → ปิด <b>Enable HDCP</b></li>
@@ -283,7 +331,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-capture">
-  <h2><small>03</small>ตั้ง OBS ให้เห็นภาพเกม</h2>
+  <h2><small>04</small>ตั้ง OBS ให้เห็นภาพเกม</h2>
   <p class="intro">ตัวอย่างใช้ OBS Studio 32 เมนูภาษาอังกฤษ (ถ้าตั้ง OBS เป็นภาษาไทย ชื่อเมนูอาจต่างเล็กน้อย)</p>
   <ol class="steps">
     <li><span class="n">1</span><b>เพิ่มซอร์สการ์ด</b> — ช่อง <b>Sources</b> กด <b>+</b> → <b>Video Capture Device</b> → <b>Create new</b> → OK
@@ -313,7 +361,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-projector">
-  <h2><small>04</small>เปิดภาพเต็มจอ (Projector)</h2>
+  <h2><small>05</small>เปิดภาพเต็มจอ (Projector)</h2>
   <p class="intro">เล่นจากหน้าต่าง Projector ของ OBS ได้ภาพเกมใหญ่ และ Leonida Sub TH อ่านซับจากหน้าต่างนี้</p>
   <figure><a href="assets/guide/guide-projector.png?v=20261122d"><img src="assets/guide/guide-projector.png?v=20261122d" width="1422" height="1002" loading="lazy" alt="ภาพจำลองเมนูคลิกขวาของ OBS บนภาพเกม (ซอร์สการ์ด) ในพรีวิว: Open Source Projector (1) เปิดเมนูย่อยรายชื่อจอ Monitor 1: 1920x1080 @ 0,0, Monitor 2: 1920x1080 @ 1920,0 และ New window (2)"></a><figcaption>ภาพจำลองตาม OBS 32 (ของจริงแสดงชื่อรุ่นจอแทน Monitor 1 / 2)</figcaption></figure>
   <ol class="steps">
@@ -337,11 +385,14 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-window">
-  <h2><small>05</small>ให้ซับขึ้น: เลือกหน้าต่าง + ลากกรอบ</h2>
+  <h2><small>06</small>ให้ซับขึ้น: เลือกหน้าต่าง + ลากกรอบ</h2>
   <p class="intro">ภาพเกมขึ้นบนจอคอมแล้ว (Projector หรือ Remote Play) ทำต่อตามนี้ · ยังไม่แน่ใจว่าต้องต่อสายแบบไหน ดู <a href="/setup">วิธีต่อสายตามอุปกรณ์ที่มี</a> · ยังไม่มีการ์ด ดู <a href="/cards">การ์ดแคปเจอร์แนะนำ</a></p>
   <figure class="narrow"><a href="assets/guide/guide-window.png?v=20261122d"><img src="assets/guide/guide-window.png?v=20261122d" width="879" height="812" loading="lazy" alt="ตั้งค่า แท็บแหล่งภาพ: ปุ่มเลือกหน้าต่าง + กรอบซับ (2) และตัวเลือกการ์ดแคปเจอร์ / กล้องโดยตรง"></a></figure>
   <ol class="steps">
-    <li><span class="n">1</span>เปิดซับอังกฤษในเกม: <b>Settings → UI → Subtitles</b> แล้วเล่นถึงฉากที่มีคนพูด</li>
+    <li><span class="n">1</span>เปิดซับอังกฤษในเกม: <b>Settings → UI → Subtitles</b> แล้วเล่นถึงฉากที่มีคนพูด
+      <ul class="sub">
+        <li>ตั้งซับในเกมให้อ่านง่าย: ถ้ามีตัวเลือกพื้นหลังซับ ให้เลือกสีดำหรือแบบทึบ และเลือกขนาดซับกลางหรือใหญ่ ไม่ใช้ขนาดเล็ก — ซับที่เล็กหรือซ้อนบนฉากสว่างทำให้ซับไทยขึ้นช้าหรือไม่ขึ้น</li>
+      </ul></li>
     <li><span class="n">2</span>กด <kbd>F2</kbd> หรือ <b>ตั้งค่า › แหล่งภาพ</b> › <span class="ui">เลือกหน้าต่าง + กรอบซับ</span></li>
     <li><span class="n">3</span>คลิกที่ภาพเกม (หน้าต่าง Projector หรือ Remote Play)</li>
     <li><span class="n">4</span>ลากกรอบครอบบรรทัดซับอังกฤษพอดี ๆ — ซับไทยจะขึ้นทับภาพเกม
@@ -364,7 +415,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-size">
-  <h2><small>06</small>ขนาดตัวอักษร</h2>
+  <h2><small>07</small>ขนาดตัวอักษร</h2>
   <p class="intro">อยู่ที่ <b>ตั้งค่า › หน้าตาซับ</b> กลุ่ม ซับไทย</p>
   <figure class="narrow"><a href="assets/guide/guide-size.png?v=20261121"><img src="assets/guide/guide-size.png?v=20261121" width="879" height="849" loading="lazy" alt="ตั้งค่า แท็บหน้าตาซับ: แถบขนาดตัวอักษร ช่องอัตโนมัติ และตัวอย่างซับด้านบน"></a></figure>
   <ol class="steps">
@@ -379,7 +430,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-style">
-  <h2><small>07</small>ฟอนต์ สี ขอบ กล่องดำ</h2>
+  <h2><small>08</small>ฟอนต์ สี ขอบ กล่องดำ</h2>
   <p class="intro">อยู่ที่ <b>ตั้งค่า › หน้าตาซับ</b> ตัวอย่างด้านบนเปลี่ยนตามทันที</p>
   <figure class="narrow"><a href="assets/guide/guide-style.png?v=20261121"><img src="assets/guide/guide-style.png?v=20261121" width="879" height="1238" loading="lazy" alt="ตั้งค่า แท็บหน้าตาซับ: ฟอนต์และความหนา เอฟเฟกต์ขอบ/เงา สีตัวอักษร กล่องดำหลังซับ และปุ่มค่าเริ่มต้น"></a></figure>
   <ol class="steps">
@@ -392,7 +443,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-position">
-  <h2><small>08</small>ตำแหน่งซับ</h2>
+  <h2><small>09</small>ตำแหน่งซับ</h2>
   <p class="intro">อยู่ที่ <b>ตั้งค่า › หน้าตาซับ</b> กลุ่ม ตำแหน่ง</p>
   <figure class="narrow"><a href="assets/guide/guide-position.png?v=20261121"><img src="assets/guide/guide-position.png?v=20261121" width="879" height="972" loading="lazy" alt="ตั้งค่า แท็บหน้าตาซับ: ตำแหน่งเหนือกรอบ ใต้กรอบ กำหนดเอง ปุ่มลากเพื่อวางตำแหน่ง และแถบเลื่อนขึ้น/ลงในขั้นสูง"></a></figure>
   <ol class="steps">
@@ -405,7 +456,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-history">
-  <h2><small>09</small>ประโยคก่อนหน้า</h2>
+  <h2><small>10</small>ประโยคก่อนหน้า</h2>
   <p class="intro">ตัวละครพูดรัวก็ยังอ่านทัน: ประโยคที่เพิ่งผ่านไปจะค้างอยู่ตัวเล็กและจางลง</p>
   <figure class="narrow"><a href="assets/guide/guide-history.png?v=20261122"><img src="assets/guide/guide-history.png?v=20261122" width="879" height="839" loading="lazy" alt="ตั้งค่า แท็บหน้าตาซับ ขั้นสูง: ติ๊กซับบนจอเกม แสดงประโยคก่อนหน้า ติ๊กจอซับแยก แสดงประโยคก่อนหน้า และเลือกว่าประโยคก่อนหน้าอยู่เหนือหรือใต้"></a></figure>
   <ol class="steps">
@@ -419,7 +470,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-tone">
-  <h2><small>10</small>ระดับภาษา</h2>
+  <h2><small>11</small>ระดับภาษา</h2>
   <p class="intro">ความหยาบของซับ 3 ระดับ เหมาะกับสตรีมหรือเล่นกับครอบครัว อยู่ที่ <b>ตั้งค่า › หน้าตาซับ › ซับไทย</b></p>
   <figure class="narrow"><a href="assets/guide/guide-tone.png?v=20261121"><img src="assets/guide/guide-tone.png?v=20261121" width="879" height="720" loading="lazy" alt="ตั้งค่า แท็บหน้าตาซับ: ตัวเลือกระดับภาษา ผู้ใหญ่ กลาง เด็กดูได้ พร้อมตัวอย่างซับ"></a></figure>
   <ol class="steps">
@@ -433,7 +484,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-subwin">
-  <h2><small>11</small>จอซับแยก + สตรีมผ่าน OBS</h2>
+  <h2><small>12</small>จอซับแยก + สตรีมผ่าน OBS</h2>
   <p class="intro">หน้าต่างซับพื้นเขียว/ดำ สำหรับจอที่สองหรือใส่ใน OBS เปิดด้วย <kbd>F5</kbd> · ตั้งค่าที่ <b>ตั้งค่า › จอซับแยก / มือถือ</b></p>
   <figure><a href="assets/guide/guide-subwin.png?v=20261121"><img src="assets/guide/guide-subwin.png?v=20261121" width="2061" height="664" loading="lazy" alt="ตั้งค่า แท็บจอซับแยก / มือถือ คู่กับหน้าต่าง Leonida Sub TH — Subtitles พื้นเขียวที่แสดงซับไทย"></a></figure>
   <ol class="steps">
@@ -489,30 +540,56 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-mobile">
-  <h2><small>12</small>มือถือ / iPad</h2>
+  <h2><small>13</small>มือถือ / iPad</h2>
   <p class="intro">ดูซับไทยบน iPhone, iPad หรือ Android ผ่านเว็บ ไม่ต้องติดตั้งแอป</p>
   <figure><a href="assets/guide/guide-mobile.png?v=20261121"><img src="assets/guide/guide-mobile.png?v=20261121" width="1284" height="798" loading="lazy" alt="แถวดูซับบนมือถือในหน้าหลัก แสดง QR และที่อยู่เว็บ คู่กับหน้าเว็บซับบนมือถือ"></a></figure>
   <ol class="steps">
     <li><span class="n">1</span>ต่อ Wi-Fi เดียวกับคอม แล้วกด <span class="ui">เปิดเว็บซับ + QR</span> ในหน้าหลัก
       <ul class="sub">
         <li>เปิดแล้วปุ่มจะเปลี่ยนเป็น <span class="ui">ปิดเว็บซับ</span></li>
-        <li>ครั้งแรก Windows ถามเรื่อง Firewall ให้กด <b>อนุญาต (Allow)</b> สำหรับเครือข่ายส่วนตัว</li>
+        <li>ครั้งแรก Windows ถามเรื่อง Firewall ให้กด <b>อนุญาต (Allow)</b> สำหรับเครือข่ายส่วนตัว (เผลอกดยกเลิก: ดู<a href="#guide-firewall">แก้ไฟร์วอลล์</a>)</li>
       </ul></li>
     <li><span class="n">2</span>สแกน QR ด้วยกล้องมือถือ (หรือพิมพ์ที่อยู่ที่โปรแกรมแสดงใน Safari / Chrome)
-      <ul class="sub"><li>เปิดไม่ขึ้น? เช็คว่าอยู่ Wi-Fi วงเดียวกัน (ไม่ใช่ Guest) และอนุญาต Firewall แล้ว · IP คอมเปลี่ยน ให้สแกนใหม่</li></ul></li>
+      <ul class="sub"><li>เปิดไม่ขึ้น? เช็คว่าอยู่ Wi-Fi วงเดียวกัน (ไม่ใช่ Guest) แล้วดู<a href="#guide-firewall">แก้ไฟร์วอลล์</a> · IP คอมเปลี่ยน ให้สแกนใหม่</li></ul></li>
     <li><span class="n">3</span><b>หน้าเว็บซับ</b> — เลื่อนนิ้วย้อนดูประโยคก่อน ๆ ได้ · ปุ่ม A− A+ · EN (ซับอังกฤษ) · ล้างซับ · เต็มจอ</li>
+  </ol>
+  <h3 class="method" id="mobile-waiting">มือถือค้างที่ "รอซับ…" หรือขึ้นข้อความแทนซับ</h3>
+  <p class="intro">ถ้าคอมยังส่งซับไม่ได้ หน้าเว็บซับจะบอกเหตุผลกลางจอแทนคำว่า รอซับ… (โปรแกรมรุ่น 1.8 ขึ้นไป)</p>
+  <ol class="steps">
+    <li><span class="n">1</span>อ่านข้อความกลางจอมือถือ<figure class="narrow"><img src="assets/guide/guide-mobile-status.png?v=20261129" width="780" height="420" loading="lazy" alt="หน้าเว็บซับบนมือถือ พื้นดำ ข้อความกลางจอ คอมยังไม่ได้เลือกหน้าต่างเกม — กด F2 บนคอม"></figure></li>
+    <li><span class="n">2</span>แก้ที่คอมตามข้อความ แล้วรอสักครู่ ซับจะขึ้นเอง<dl class="reasons"><div><dt>คอมยังไม่ได้เลือกหน้าต่างเกม — กด เลือกหน้าต่าง บนคอม</dt><dd>กด <kbd>F2</kbd> แล้วเลือกหน้าต่างที่แสดงภาพเกม (<a href="#guide-window">วิธีเลือก</a>)</dd></div><div><dt>หน้าต่างเกมบนคอมถูกย่อหรือปิดอยู่ — เปิดกลับมา</dt><dd>เปิดหน้าต่างภาพเกมกลับมา อย่าย่อหน้าต่าง</dd></div><div><dt>คอมไม่ได้รับภาพจากการ์ดแคปเจอร์ — เช็คสาย หรือปิด OBS</dt><dd>เช็คสาย USB ของการ์ด และปิด OBS หรือโปรแกรมอื่นที่เปิดการ์ดอยู่</dd></div><div><dt>ซับปิดอยู่บนคอม</dt><dd>กด <kbd>F1</kbd> เพื่อเปิดซับ</dd></div><div><dt>คอมยังอ่านตัวหนังสือไม่ได้ — กด ติดตั้ง OCR บนคอม</dt><dd>กด <span class="ui">ติดตั้ง OCR ภาษาอังกฤษให้</span> ในหน้าหลัก</dd></div><div><dt>คอมโหลดคลังคำแปลไม่สำเร็จ — เช็คอินเทอร์เน็ตของคอม แล้วกด ลองใหม่ บนคอม</dt><dd>เช็คว่าคอมต่อเน็ตอยู่ แล้วกดปุ่ม <span class="ui">ลองใหม่</span> ในโปรแกรม</dd></div><div><dt>โปรแกรมบนคอมต้องอัปเดตก่อน ซับจึงจะขึ้น</dt><dd>กด <span class="ui">อัปเดตเลย</span> ในโปรแกรม</dd></div><div><dt>Mac ยังไม่ได้ให้สิทธิ์บันทึกหน้าจอ — เปิดที่ การตั้งค่าระบบ &gt; ความเป็นส่วนตัวและความปลอดภัย &gt; บันทึกหน้าจอ</dt><dd><a href="mac.html#perm">เปิดสิทธิ์ Screen Recording</a></dd></div><div><dt>โปรแกรมบนคอมมีปัญหา — ดูที่หน้าต่างโปรแกรมบนคอม</dt><dd>ดูข้อความในหน้าต่างโปรแกรม แล้วปิด-เปิดโปรแกรมใหม่</dd></div></dl></li>
+    <li><span class="n">3</span>ซับไทยขึ้นบนคอมแล้ว แต่มือถือยังค้าง: รีเฟรชหน้าเว็บหนึ่งครั้ง หรือสแกน QR ในโปรแกรมใหม่<figure class="narrow"><img src="assets/guide/guide-tv.png?v=20261129" width="752" height="296" loading="lazy" alt="การ์ด มือถือ / ทีวี ในโปรแกรมบนคอม แสดง QR ที่อยู่ http://192.168.1.23:8765/ และบรรทัด เชื่อมอยู่ 1 เครื่อง"></figure></li>
+  </ol>
+  <h3 class="method" id="mobile-sleep">จอมือถือดับระหว่างดูซับ</h3>
+  <ol class="steps">
+    <li><span class="n">1</span>แตะจอมือถือหนึ่งครั้งหลังเปิดหน้าเว็บซับ ปุ่ม <span class="ui">จอไม่ดับ</span> มุมล่างจะมีขอบสีเหลือง แปลว่าจอจะเปิดค้างไว้<figure class="narrow"><img src="assets/guide/guide-mobile-awake.png?v=20261129" width="780" height="280" loading="lazy" alt="แถบปุ่มล่างของหน้าเว็บซับ: A− A+ EN ถังขยะ จอไม่ดับ เต็มจอ และข้อความ แตะจอหนึ่งครั้งเพื่อให้จอไม่ดับ"></figure></li>
+    <li><span class="n">2</span>มือถือบางรุ่นยังดับเอง (เช่น เปิดโหมดประหยัดแบตอยู่): ตั้งเวลาปิดหน้าจอของมือถือให้นานขึ้น (iPhone / iPad: <b>ล็อกอัตโนมัติ</b> · Android: <b>ระยะหมดเวลาหน้าจอ</b>)<figure class="todo" data-todo="todo-phone-autolock" role="img" aria-label="ยังไม่มีภาพจริง: หน้าตั้งค่าล็อกอัตโนมัติของ iPhone หรือระยะหมดเวลาหน้าจอของ Android">ยังไม่มีภาพของขั้นนี้ (หน้าตั้งค่าล็อกอัตโนมัติของ iPhone หรือระยะหมดเวลาหน้าจอของ Android)</figure></li>
   </ol>
   <div class="tips">
     <h3>เคล็ดลับ</h3>
     <ul>
-      <li>iPad: ตั้ง <b>ล็อกอัตโนมัติ</b> เป็น “ไม่ใช้” · Safari กด <b>เพิ่มไปยังหน้าจอโฮม</b> เปิดได้เร็วขึ้น</li>
+      <li>Safari กด <b>เพิ่มไปยังหน้าจอโฮม</b> เปิดหน้าเว็บซับได้เร็วขึ้น</li>
       <li>ดูซับที่มือถืออย่างเดียว: เอาติ๊ก <span class="ui">แสดงซับบนจอเกมด้วย</span> ออก (ตั้งค่า › จอซับแยก / มือถือ)</li>
     </ul>
   </div>
 </section>
 
+<section class="topic" id="guide-tv">
+  <h2><small>14</small>ทีวี (แอปทีวี)</h2>
+  <p class="intro">ดูซับไทยบนจอทีวีได้ 3 ทาง เลือกทางที่ตรงกับทีวีของคุณ</p>
+  <div class="fork">
+    <div><b>แอปทีวี</b>Android TV / Google TV, Samsung, LG: ซับไทยทับภาพเกมบนทีวี</div>
+    <div><b>มือถือ / iPad</b>ทีวียี่ห้ออื่น: วางมือถือข้างทีวี ดู<a href="#guide-mobile">มือถือ / iPad</a></div>
+  </div>
+  <p class="note">อีกทาง: ต่อสาย HDMI จากคอมไปทีวี ใช้ทีวีเป็นจอคอม แล้วเปิด<a href="#guide-projector">ภาพเต็มจอ</a>บนทีวี</p>
+  <ol class="steps">
+    <li><span class="n">1</span>กด <span class="ui">เปิดเว็บซับ + QR</span> ในหน้าหลัก ดูเลข IP ในบรรทัด <b>แอปทีวี: ใส่ IP …</b> แล้วกด <span class="ui">วิธีลงแอปทีวี</span><figure class="narrow"><img src="assets/guide/guide-tv.png?v=20261129" width="752" height="296" loading="lazy" alt="การ์ด มือถือ / ทีวี ในหน้าหลัก: QR ที่อยู่เว็บซับ บรรทัด มือถือ: สแกน QR · แอปทีวี: ใส่ IP 192.168.1.23 ลิงก์ วิธีลงแอปทีวี และ เชื่อมอยู่ 1 เครื่อง"></figure></li>
+  </ol>
+  <a class="go" href="/tv">ดูวิธีลงแอปทีวีทีละขั้น</a>
+</section>
+
 <section class="topic" id="guide-hotkeys">
-  <h2><small>13</small>คีย์ลัด</h2>
+  <h2><small>15</small>คีย์ลัด</h2>
   <p class="intro">กดได้แม้กำลังเล่นเกมอยู่</p>
   <figure class="narrow"><a href="assets/guide/guide-hotkeys.png?v=20261121"><img src="assets/guide/guide-hotkeys.png?v=20261121" width="1071" height="315" loading="lazy" alt="ปุ่ม F1 เปิด/ปิดซับ, F2 เลือกหน้าต่าง + กรอบ, F4 ขนาดตัวอักษร, F5 จอซับแยก พร้อมปุ่มสำรอง Ctrl+Alt+ตัวเลข"></a></figure>
   <ul class="steps">
@@ -525,7 +602,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-troubleshoot">
-  <h2><small>14</small>แก้ปัญหา</h2>
+  <h2><small>16</small>แก้ปัญหา</h2>
   <p class="intro">หาอาการที่ตรง แล้วลองทีละข้อ</p>
 
   <h3 class="method">OBS จอดำ</h3>
@@ -571,7 +648,15 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
   </ul>
 
   <h3 class="method">ทีวีไม่มีซับไทย</h3>
-  <ul class="fix"><li>เป็นปกติถ้าทีวีต่อจาก HDMI OUT ของการ์ด ดู<a href="#tv-no-subs">วิธีดูซับบนทีวี</a></li></ul>
+  <ul class="fix">
+    <li>ทีวีที่ต่อจาก HDMI OUT ของการ์ดเห็นแค่ภาพเกม ลง<a href="/tv">แอปทีวี</a> เพื่อให้ซับขึ้นบนทีวี (ดู<a href="#guide-tv">ทีวี</a>)</li>
+    <li>ลงแอปแล้วแต่ซับไม่ขึ้น: ดูข้อความบนจอทีวี แล้วแก้ตาม<a href="/tv#fix">รายการนี้</a></li>
+  </ul>
+  <h3 class="method">ซับหยุดเมื่อหน้าต่างภาพเกมถูกบัง</h3>
+  <ul class="fix">
+    <li>อย่าย่อหน้าต่างภาพเกม (PS Remote Play / Projector ของ OBS) และอย่าให้หน้าต่างอื่นทับกรอบซับ</li>
+    <li>ภาพเกมเต็มจอแล้วซับลอยไม่ขึ้น: ดู<a href="#guide-fullscreen">ซับลอยไม่ขึ้นทับเกมเต็มจอ</a></li>
+  </ul>
 
   <h3 class="method"><span id="guide-audio"></span>ใช้ OBS แล้วไม่มีเสียงเกม</h3>
   <p class="intro">ค่าเริ่มต้นของ OBS ไม่เล่นเสียงการ์ดออกลำโพง/หูฟัง ส่งเข้าสตรีมและไฟล์อัดอย่างเดียว เลือกแก้<b>แบบเดียว</b></p>
@@ -628,8 +713,53 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
   </details>
 </section>
 
+<section class="topic" id="guide-firewall">
+  <h2><small>17</small>มือถือ / ทีวีเชื่อมไม่ได้ (ไฟร์วอลล์)</h2>
+  <p class="intro">ถ้าตอนเปิดเว็บซับครั้งแรกเผลอกดยกเลิกที่หน้าต่างไฟร์วอลล์ของ Windows มือถือและแอปทีวีจะเชื่อมกับคอมไม่ได้ โปรแกรมแก้ให้ได้ในปุ่มเดียว</p>
+  <h3 class="method">แก้ด้วยปุ่มในโปรแกรม <span class="tag">ง่ายสุด</span></h3>
+  <ol class="steps">
+    <li><span class="n">1</span>ในการ์ด มือถือ / ทีวี ถ้าขึ้นว่า <b>Windows อาจบล็อกไม่ให้มือถือ/ทีวีเชื่อม</b> กด <span class="ui">แก้ไฟร์วอลล์ให้</span><figure class="narrow"><img src="assets/guide/guide-firewall-1.png?v=20261129" width="752" height="404" loading="lazy" alt="การ์ด มือถือ / ทีวี มีข้อความสีเหลือง Windows อาจบล็อกไม่ให้มือถือ/ทีวีเชื่อม และปุ่ม แก้ไฟร์วอลล์ให้"></figure></li>
+    <li><span class="n">2</span>Windows ถามว่าจะให้โปรแกรมแก้ไขเครื่องหรือไม่ กด <b>Yes</b> (ระหว่างนั้นปุ่มขึ้นว่า กำลังแก้ไฟร์วอลล์…)<figure class="narrow"><img src="assets/guide/guide-firewall-2.png?v=20261129" width="752" height="366" loading="lazy" alt="ปุ่มในการ์ดเปลี่ยนเป็น กำลังแก้ไฟร์วอลล์… (กด Yes ที่หน้าต่างของ Windows)"></figure></li>
+    <li><span class="n">3</span>รอจนการ์ดขึ้นว่า <b>แก้ไฟร์วอลล์แล้ว</b><figure class="narrow"><img src="assets/guide/guide-firewall-3.png?v=20261129" width="752" height="345" loading="lazy" alt="การ์ด มือถือ / ทีวี ขึ้นข้อความ แก้ไฟร์วอลล์แล้ว — ลองเปิดบนมือถือ/ทีวีอีกครั้ง"></figure></li>
+    <li><span class="n">4</span>เปิดหน้าเว็บซับบนมือถืออีกครั้ง (แอปทีวี: กดค้นหาคอมอีกครั้ง)<figure class="todo" data-todo="todo-fw-retry" role="img" aria-label="ยังไม่มีภาพจริง: มือถือเปิดหน้าเว็บซับได้หลังแก้ไฟร์วอลล์">ยังไม่มีภาพของขั้นนี้ (มือถือเปิดหน้าเว็บซับได้หลังแก้ไฟร์วอลล์)</figure></li>
+  </ol>
+  <p class="note">ปุ่มนี้เพิ่มกติกาให้เครื่องในบ้าน (วง LAN เดียวกัน) เข้าถึงเว็บซับได้อย่างเดียว และเปิดใช้กติกาบล็อกที่เคยกดไว้ของโปรแกรมนี้ออก ไม่แตะโปรแกรมอื่น กดยกเลิกที่หน้าต่างของ Windows = ไม่มีอะไรเปลี่ยน</p>
+  <h3 class="method">ปุ่มบอกว่าแก้ไม่สำเร็จ: แก้เอง</h3>
+  <figure class="narrow"><img src="assets/guide/guide-firewall-4.png?v=20261129" width="752" height="435" loading="lazy" alt="การ์ด มือถือ / ทีวี ขึ้นข้อความ แก้ไฟร์วอลล์ไม่สำเร็จ — ดูวิธีแก้เองที่ www.leonidasubth.com/guide#guide-firewall"></figure>
+  <ol class="steps">
+    <li><span class="n">1</span>กดปุ่ม Start พิมพ์ <b>Allow an app through Windows Firewall</b> (ภาษาไทย: <b>อนุญาตแอปผ่านไฟร์วอลล์ Windows</b>) แล้วเปิด<figure class="todo" data-todo="todo-fw-search" role="img" aria-label="ยังไม่มีภาพจริง: ผลค้นหา Allow an app through Windows Firewall ในเมนู Start">ยังไม่มีภาพของขั้นนี้ (ผลค้นหา Allow an app through Windows Firewall ในเมนู Start)</figure></li>
+    <li><span class="n">2</span>กด <b>Change settings</b> (เปลี่ยนการตั้งค่า)<figure class="todo" data-todo="todo-fw-change" role="img" aria-label="ยังไม่มีภาพจริง: หน้า Allowed apps ของ Windows ปุ่ม Change settings">ยังไม่มีภาพของขั้นนี้ (หน้า Allowed apps ของ Windows ปุ่ม Change settings)</figure></li>
+    <li><span class="n">3</span>หา <b>LeonidaSubTH</b> ในรายการ แล้วติ๊กช่อง <b>Private</b> (ส่วนตัว)<ul class="sub"><li>ไม่มีในรายการ: กด <b>Allow another app…</b> → <b>Browse</b> → เลือก LeonidaSubTH.exe ในโฟลเดอร์ที่แตกไว้ → <b>Add</b></li></ul><figure class="todo" data-todo="todo-fw-tick" role="img" aria-label="ยังไม่มีภาพจริง: รายการ Allowed apps ที่ติ๊ก Private ของ LeonidaSubTH">ยังไม่มีภาพของขั้นนี้ (รายการ Allowed apps ที่ติ๊ก Private ของ LeonidaSubTH)</figure></li>
+    <li><span class="n">4</span>กด <b>OK</b><figure class="todo" data-todo="todo-fw-ok" role="img" aria-label="ยังไม่มีภาพจริง: ปุ่ม OK ของหน้า Allowed apps">ยังไม่มีภาพของขั้นนี้ (ปุ่ม OK ของหน้า Allowed apps)</figure></li>
+    <li><span class="n">5</span>ในโปรแกรม กด <span class="ui">ปิดเว็บซับ</span><figure class="todo" data-todo="todo-fw-web-off" role="img" aria-label="ยังไม่มีภาพจริง: ปุ่ม ปิดเว็บซับ ในการ์ด มือถือ / ทีวี ของโปรแกรม">ยังไม่มีภาพของขั้นนี้ (ปุ่ม ปิดเว็บซับ ในการ์ด มือถือ / ทีวี ของโปรแกรม)</figure></li>
+    <li><span class="n">6</span>กด <span class="ui">เปิดเว็บซับ + QR</span> อีกครั้ง<figure class="todo" data-todo="todo-fw-web-on" role="img" aria-label="ยังไม่มีภาพจริง: ปุ่ม เปิดเว็บซับ + QR ในการ์ด มือถือ / ทีวี ของโปรแกรม">ยังไม่มีภาพของขั้นนี้ (ปุ่ม เปิดเว็บซับ + QR ในการ์ด มือถือ / ทีวี ของโปรแกรม)</figure></li>
+  </ol>
+  <p class="note">วิธีของ Microsoft เอง: <a href="https://support.microsoft.com/en-us/windows/risks-of-allowing-apps-through-windows-defender-firewall-654559af-3f54-3dcf-349f-71ccd90bcc5c" target="_blank" rel="noopener">Risks of allowing apps through Windows Firewall</a></p>
+  <details>
+    <summary>ยังเชื่อมไม่ได้</summary>
+    <div class="more"><ul>
+      <li>Wi-Fi ของคอมต้องเป็นเครือข่าย <b>Private</b>: <span class="path">Settings › Network &amp; internet › Wi-Fi › ชื่อ Wi-Fi</span> เลือก <b>Private network</b></li>
+      <li>ปิด VPN บนคอม (โปรแกรมจะบอกว่า เรียกผ่าน IP ในวง LAN ไม่ได้)</li>
+      <li>มือถือ / ทีวีต้องอยู่เราเตอร์เดียวกับคอม ไม่ใช่ Guest Wi-Fi และเราเตอร์ไม่ได้เปิดโหมดแยกอุปกรณ์ (AP isolation)</li>
+      <li>มีโปรแกรมแอนตี้ไวรัสที่มีไฟร์วอลล์ของตัวเอง: อนุญาต LeonidaSubTH ในโปรแกรมนั้นด้วย</li>
+    </ul></div>
+  </details>
+</section>
+
+<section class="topic" id="guide-fullscreen">
+  <h2><small>18</small>ซับลอยไม่ขึ้นทับเกมเต็มจอ</h2>
+  <p class="intro">เกมบนคอมที่เปิดแบบ <b>Exclusive Fullscreen</b> ยึดจอไว้คนเดียว ซับลอยของโปรแกรมจึงทับไม่ได้ แก้ที่การตั้งค่าในเกม</p>
+  <ol class="steps">
+    <li><span class="n">1</span>หน้าหลักของโปรแกรมขึ้นข้อความ <b>เกมเปิดแบบเต็มจอ (Exclusive Fullscreen)</b> กด <span class="ui">ดูวิธีแก้</span> เพื่อมาที่หน้านี้<figure class="narrow"><img src="assets/guide/guide-fullscreen-1.png?v=20261129" width="768" height="107" loading="lazy" alt="ข้อความในหน้าหลัก: เกมเปิดแบบเต็มจอ (Exclusive Fullscreen) ซับลอยจึงทับไม่ได้ — ในเกมตั้งเป็น Borderless หรือ Windowed Fullscreen พร้อมปุ่ม ดูวิธีแก้"></figure></li>
+    <li><span class="n">2</span>ในเกม เปิด <span class="path">Settings › Display</span> (หรือ Graphics / Video) หาช่อง <b>Display Mode</b> หรือ <b>Window Mode</b><figure class="todo" data-todo="todo-game-display-mode" role="img" aria-label="ยังไม่มีภาพจริง: เมนูตั้งค่าภาพของเกมบนคอมที่มีช่อง Display Mode">ยังไม่มีภาพของขั้นนี้ (เมนูตั้งค่าภาพของเกมบนคอมที่มีช่อง Display Mode)</figure></li>
+    <li><span class="n">3</span>เลือก <b>Borderless</b> หรือ <b>Windowed Fullscreen</b> (บางเกมเรียก Fullscreen Windowed) แล้วกดบันทึก<figure class="todo" data-todo="todo-game-borderless" role="img" aria-label="ยังไม่มีภาพจริง: ช่อง Display Mode ของเกมที่เลือก Borderless">ยังไม่มีภาพของขั้นนี้ (ช่อง Display Mode ของเกมที่เลือก Borderless)</figure></li>
+    <li><span class="n">4</span>กลับเข้าเกม ข้อความในหน้าหลักหายไปเอง และซับไทยลอยทับภาพเกม<figure class="narrow"><img src="assets/guide/guide-fullscreen-3.png?v=20261129" width="840" height="948" loading="lazy" alt="หน้าหลักของโปรแกรมตอนทำงานปกติ ไม่มีข้อความเตือนเรื่องเต็มจอ"></figure></li>
+  </ol>
+  <p class="note">PS Remote Play และ Projector ของ OBS ไม่ใช่ Exclusive Fullscreen ใช้เต็มจอได้ตามปกติ</p>
+</section>
+
 <section class="topic" id="guide-report">
-  <h2><small>15</small>รายงานแปลหลุด / แจ้งปัญหา</h2>
+  <h2><small>19</small>รายงานแปลหลุด / แจ้งปัญหา</h2>
   <p class="intro">ประโยคที่ยังไม่มีในคลังจะแปลด่วนให้ก่อน (จุดสีเทา) ส่งให้เราแปลเพิ่มได้ในคลิกเดียว</p>
   <figure class="narrow"><a href="assets/guide/guide-report.png?v=20261122"><img src="assets/guide/guide-report.png?v=20261122" width="912" height="349" loading="lazy" alt="ส่วนล่างของหน้าหลัก: ปุ่มรายงานที่แปลหลุด (3), ปุ่มแจ้งปัญหา และปุ่มชุมชน Discord"></a></figure>
   <ol class="steps">
@@ -640,7 +770,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-share">
-  <h2><small>16</small>คัดลอกการตั้งค่าให้เพื่อน</h2>
+  <h2><small>20</small>คัดลอกการตั้งค่าให้เพื่อน</h2>
   <p class="intro">ส่งหน้าตาซับที่ตั้งไว้ (ฟอนต์ สี ตำแหน่ง ฯลฯ) ให้เพื่อนใช้ตาม อยู่ที่ <b>ตั้งค่า › ทั่วไป</b></p>
   <figure class="narrow"><a href="assets/guide/guide-share.png?v=20261121"><img src="assets/guide/guide-share.png?v=20261121" width="879" height="812" loading="lazy" alt="ตั้งค่า แท็บทั่วไป: ปุ่มคัดลอกการตั้งค่า และวางการตั้งค่า"></a></figure>
   <ol class="steps">
@@ -651,7 +781,7 @@ footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
 </section>
 
 <section class="topic" id="guide-update">
-  <h2><small>17</small>อัปเดต + มีอะไรใหม่</h2>
+  <h2><small>21</small>อัปเดต + มีอะไรใหม่</h2>
   <p class="intro">คลังคำแปลอัปเดตเองทุกครั้งที่เปิดโปรแกรม ตัวโปรแกรมจะแจ้งเมื่อมีเวอร์ชันใหม่</p>
   <figure class="narrow"><a href="assets/guide/guide-update.png?v=20261122"><img src="assets/guide/guide-update.png?v=20261122" width="912" height="285" loading="lazy" alt="ส่วนบนของหน้าหลัก: แถบมีเวอร์ชันใหม่พร้อมปุ่มอัปเดตเลย ปุ่ม i มีอะไรใหม่ และเลขเวอร์ชัน"></a></figure>
   <ol class="steps">

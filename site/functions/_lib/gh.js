@@ -11,10 +11,24 @@
 "use strict";
 
 const reports = require("./reports.js");
+const usageReport = require("./usage_report.js");
+const admin = require("./admin.js");
 
 const REPO = "bookbang285/leonida-sub-th";
 const API = "https://api.github.com";
 const LIB_TAG = /^lib-\d{8}\.\d+$/;
+// multi-game: a game id is [a-z0-9]{1,24} ("none" is never a library game); the legacy tag
+// lib-<ver> belongs to gta6, every other game uses lib-<game>-<ver>
+const GAME_ID = /^[a-z0-9]{1,24}$/;
+const LEGACY_GAME = "gta6";
+const LIB_GAME_TAG = /^lib-([a-z0-9]{1,24})-(\d{8}\.\d+)$/;
+function validGame(s) { return typeof s === "string" && GAME_ID.test(s) && s !== "none"; }
+function releaseGame(tag) {
+  const t = String(tag || "");
+  if (LIB_TAG.test(t)) return LEGACY_GAME;
+  const m = LIB_GAME_TAG.exec(t);
+  return m ? m[1] : null;
+}
 // Encrypted library packs only: .lsxz (livesub/libcrypt.py, v1/v2) and .lsp3 (v3, opened
 // with the key from /api/libkey). Plain .zip packs -- including the ones still attached to
 // old releases -- are never listed or served, so app versions that only understand plain
@@ -25,6 +39,48 @@ const LIB_ASSET = /^library-[a-z0-9]+-\d{8}\.\d+\.(lsxz|lsp3)$/;
 // the proxy cannot be reached). Env MIN_APP_VERSION overrides; malformed -> default.
 const DEFAULT_MIN_APP = "1.7.0";
 const VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
+
+// /api/games: games.json at the root of the private repo (never under site/, never synced public)
+const GAMES_PATH = "games.json";
+const GAMES_MAX_BYTES = 65536;
+const GAMES_MAX = 50;
+const TITLE_MAX = 60;
+// optional cover image: a bare versioned file name the app fetches from <site>/assets/games/
+// (same rule as livesub/games.py COVER_RE); anything else drops the cover, not the game
+const SHORT_MAX = 16;  // games.json "short": the title-bar button's name
+const COVER = /^[a-z0-9][a-z0-9-]{0,40}\.(jpg|png)$/;
+// text -> the valid entries (only the known keys), or null if unusable. Never throws.
+function parseGamesFile(text) {
+  try {
+    const top = JSON.parse(text);
+    if (!top || typeof top !== "object" || Array.isArray(top) || !Array.isArray(top.games)) return null;
+    const out = [];
+    const seen = new Set();
+    for (const g of top.games) {
+      if (out.length >= GAMES_MAX) break;
+      if (!g || typeof g !== "object" || Array.isArray(g)) continue;
+      if (!validGame(g.id) || seen.has(g.id)) continue;
+      if (typeof g.title !== "string") continue;
+      const title = g.title.trim();
+      if (title.length < 1 || title.length > TITLE_MAX || /[\u0000-\u001f\u007f]/.test(title)) continue;
+      if (g.reader !== undefined && !(typeof g.reader === "string" && GAME_ID.test(g.reader))) continue;
+      if (g.library !== undefined && typeof g.library !== "boolean") continue;
+      if (g.min_app !== undefined && !(typeof g.min_app === "string" && VERSION.test(g.min_app))) continue;
+      const e = { id: g.id, title };
+      for (const k of ["reader", "library", "min_app"]) if (g[k] !== undefined) e[k] = g[k];
+      if (typeof g.cover === "string" && COVER.test(g.cover)) e.cover = g.cover;
+      // shelf extras (livesub/games.py parse_games): a bad value drops the key, not the game
+      if (Number.isSafeInteger(g.lines) && g.lines >= 0) e.lines = g.lines;
+      if (typeof g.short === "string" && g.short.length >= 1 && g.short.length <= SHORT_MAX) e.short = g.short;
+      if (g.new === true) e.new = true;  // the shelf's "ใหม่" badge; only a real true
+      seen.add(g.id);
+      out.push(e);
+    }
+    return out.length ? out : null;
+  } catch (_) {
+    return null;
+  }
+}
 
 const BODY_MAX = reports.ISSUE_MAX;
 const JSON_LIMIT = BODY_MAX * 4 + 4096;  // request body cap (characters) for POST routes
@@ -94,11 +150,11 @@ function minApp(env) {
   return VERSION.test(v) ? v : DEFAULT_MIN_APP;
 }
 
-// Only bodies exactly as livesub/reporter.py builds them pass (./reports.js) -> {title, body, labels}
-// with the label of the report kind, or null.
+// Only bodies exactly as livesub/reporter.py builds them pass (./reports.js) -> {title, body, labels,
+// kind, game} with labels [kind label, "game:<id>"] derived from the text, or null.
 function validateIssue(p) {
   const r = reports.validateReport(p);
-  return r && { title: r.title, body: r.body, labels: r.labels, kind: r.kind };
+  return r && { title: r.title, body: r.body, labels: r.labels, kind: r.kind, game: r.game };
 }
 
 // Report token: /api/issues returns HMAC-SHA256(key, "issue:<n>") for a missed-line report and
@@ -226,8 +282,18 @@ async function usageStats(db, now = Date.now()) {
     return o;
   };
   const byV = (list) => list.map((r) => ({ v: String(r.v), n: num(r.n) }));
+  // 1.8 daily summaries (POST /api/usage-report), aggregated in SQL over 7 and 30 days. On its
+  // own: a missing daily table (or any failure there) leaves the seen numbers above working.
+  let insights = null;
+  try {
+    const [d7, d30] = await Promise.all([usageReport.aggregate(db, since(7)), usageReport.aggregate(db, since(30))]);
+    insights = { d7, d30 };
+  } catch (_) {
+    insights = null;
+  }
   return {
     today: usageDay(now),
+    insights,
     dau: days,
     unique_7d: num(u7[0] && u7[0].n),
     unique_30d: num(u30[0] && u30[0].n),
@@ -355,6 +421,50 @@ async function recordLibkey(db, args) {
 }
 
 const allowIssue = limiter(6, HOUR);
+// per-install unlock lookups (?u= on /api/policy and /api/games, i on /api/libkey): per IP, in
+// memory only -- slows guessing (ids are 128-bit random anyway); the id is never stored
+// (no lookup limiter: machine codes are 128-bit random, guessing one is not a thing; and lookup
+// volume must never cost anyone their switches or notice)
+// the app's machine code (header X-Machine-Code; never a URL) -> this request's access:
+// {resolved, unavailable, personal, grant}. Everything open = no lookup at all (the old
+// behaviour, cache headers included). The code is used only for the grants SELECT: never
+// stored, logged or echoed. device: the libkey device hash (a bound grant applies only there).
+async function accessFor(c, s, device = undefined) {
+  const open = { resolved: admin.resolveAccess(s, null), unavailable: false, personal: false, grant: null };
+  if (!admin.anyRestricted(s)) return open;
+  const db = usageDb(c.env);
+  const code = admin.normalizeMachineCode(typeof c.header === "function" ? c.header("x-machine-code") : "");
+  if (!code || !db) return open;
+  const { grant, error } = await admin.readGrant(db, code);
+  return { resolved: admin.resolveAccess(s, grant, Date.now(), device), unavailable: error, personal: true, grant, code };
+}
+
+// games.json from the private repo, kept in memory for 300 s (per instance): the per-request
+// access is applied on top, so GitHub is not asked once per install
+const GAMES_TTL_MS = 300 * 1000;
+const GAMES_MISSING_TTL_MS = 60 * 1000;  // a missing / malformed file is remembered briefly too
+let gamesKept = null;  // {at, list | null}
+async function gamesList(env, now = Date.now()) {
+  if (gamesKept && now - gamesKept.at < (gamesKept.list ? GAMES_TTL_MS : GAMES_MISSING_TTL_MS)) return gamesKept.list;
+  const r = await gh(env, `/repos/${REPO}/contents/${GAMES_PATH}`, { headers: { Accept: "application/vnd.github.raw+json" } });
+  if (!r.ok) {
+    if (r.status === 404) {
+      gamesKept = { at: now, list: null };
+      return null;
+    }
+    throw httpError(502, "upstream");
+  }
+  const text = await r.text();
+  const list = text.length > GAMES_MAX_BYTES ? null : parseGamesFile(text);
+  gamesKept = { at: now, list };
+  return list;
+}
+const isPlainMove = (g) => g && typeof g === "object" && Object.keys(g).length === 1 && typeof g.move_to === "string";
+const isPlainUnbind = (g) => g && typeof g === "object" && Object.keys(g).length === 1 && g.unbind === true;
+const knownGameIds = async (env) => { try { const l = await gamesList(env); return l ? l.map((g) => g.id) : null; } catch (_) { return null; } };
+
+// where the back office page is served (a write's Origin when Sec-Fetch-Site is missing)
+const ADMIN_ORIGINS = ["https://www.leonidasubth.com"];
 const allowComment = limiter(20, HOUR);
 
 // Each route gets a request context from the wrapper:
@@ -365,6 +475,17 @@ const allowComment = limiter(20, HOUR);
 //   base     absolute origin used in asset urls, e.g. "https://www.leonidasubth.com"
 //   readJson(limit) -> Promise<object>; throws {status: 413|400}
 //   waitUntil(promise)  optional (Pages): finish work after the response
+//   header(k) -> string ("" when absent)  request header (only /api/usage reads Authorization)
+const allowUsageReport = limiter(30, HOUR);  // per IP, in memory only (never stored)
+const INSERT_DAILY = "INSERT OR REPLACE INTO daily (day, id, data) VALUES (?1, ?2, ?3)";
+
+// GET /api/usage key: ?key=<USAGE_KEY> or Authorization: Bearer <USAGE_KEY>
+function usageKeyOf(c) {
+  const h = String((typeof c.header === "function" && c.header("authorization")) || "");
+  const m = /^Bearer\s+(\S+)\s*$/i.exec(h);
+  return m ? m[1] : c.query("key");
+}
+
 const routes = {
   // GET /api/asset?id=N -> 302 to GitHub's short-lived signed download URL, for encrypted
   // library packs (.lsxz) only. The bytes never pass through the proxy.
@@ -454,7 +575,7 @@ const routes = {
       if (typeof g !== "string" || !LIBKEY_GAME.test(g)) return json(400, { message: "bad game" }, NS);
       if (typeof l !== "string" || !LIBKEY_LIB.test(l)) return json(400, { message: "bad library version" }, NS);
       if (typeof pub !== "string" || !LIBKEY_PUB.test(pub)) return json(400, { message: "bad pub" }, NS);
-      // install id: validated only, intentionally never stored or used (the D1 row keys on did)
+      // i (an install id from earlier 1.8 builds): validated only, never used or stored
       if (i !== undefined && (typeof i !== "string" || !USAGE_ID.test(i))) return json(400, { message: "bad id" }, NS);
       const pubBytes = b64decode(pub);
       // top bit set = non-canonical X25519 encoding (same point as with it cleared): refuse so did is stable
@@ -466,6 +587,29 @@ const routes = {
       if (db) {
         const n = await libkeyCountToday(db, day, did);
         if (n !== null && n >= LIBKEY_PER_DAY) return json(429, { message: "too many requests" }, NS);
+      }
+      // the real game lock: a game that is not open for this machine gets no key (403 game_locked;
+      // the same resolver as /api/policy, the machine code from X-Machine-Code). Old apps send
+      // none: open games only. Settings unreadable (and no earlier read kept in this instance):
+      // nobody knows whether the game is locked -> 503, never a key for a possibly locked game.
+      if (db) {
+        const s = await admin.readSettings(db);
+        if (s.unavailable) return json(503, { message: "ลองใหม่ภายหลัง", code: "try_later" }, NS);
+        // the bound device is its own hash (grantDeviceHash), never the did of the libkey log
+        const gdev = await admin.grantDeviceHash(pubBytes);
+        const acc = await accessFor(c, s, gdev);
+        const opens = acc.grant && admin.grantActive(acc.grant) && acc.grant.games.includes(g);
+        const boundElsewhere = () => json(403, { message: "bound to another machine", code: "bound_elsewhere" }, NS);
+        if (admin.gameAccess(acc.resolved, g) !== "open") {
+          if (acc.unavailable) return json(503, { message: "ลองใหม่ภายหลัง", code: "try_later" }, NS);
+          if (opens && acc.grant.bind && acc.grant.device && acc.grant.device !== gdev) return boundElsewhere();
+          return json(403, { message: "game locked", code: "game_locked" }, NS);
+        }
+        // a bound grant is tied to the first device that uses it -- claimed before any key is
+        // made; of two machines racing, the loser is refused
+        if (opens && acc.grant.bind && !acc.grant.device && admin.gameAccess(admin.resolveAccess(s, null), g) !== "open") {
+          if (!(await admin.claimGrantDevice(db, acc.code, gdev))) return boundElsewhere();
+        }
       }
       const out = await libkeyWrap(master, pepper, g, l, pubBytes);
       if (db) {
@@ -490,17 +634,17 @@ const routes = {
       const p = validateIssue(await c.readJson(JSON_LIMIT));
       if (!p) return json(422, { message: "invalid report" });
       if (!allowIssue(c.ip)) return json(429, { message: "too many reports" });
-      let r = await gh(c.env, `/repos/${REPO}/issues`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: p.title, body: p.body, labels: p.labels }),
-      });
-      if (r.status === 422 && p.labels.length) {  // label missing in the repo: retry without
+      // a label missing in the repo answers 422: retry with the kind label only, then with none,
+      // so a report is never lost (fetch_reports still files it by the game in its text)
+      const tries = [p.labels, [p.labels[0]], undefined];
+      let r;
+      for (const labels of tries) {
         r = await gh(c.env, `/repos/${REPO}/issues`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title: p.title, body: p.body }),
+          body: JSON.stringify(labels ? { title: p.title, body: p.body, labels } : { title: p.title, body: p.body }),
         });
+        if (r.status !== 422) break;
       }
       if (r.status === 403 || r.status === 429) return json(429, { message: "rate limited" });
       if (!r.ok) throw httpError(502, "upstream");
@@ -530,16 +674,43 @@ const routes = {
         else await p;
       }
     }
-    return json(200, { min_app: minApp(c.env) },
-      { "Cache-Control": counted ? "no-store" : "public, s-maxage=60, stale-while-revalidate=600" });
+    // back office settings (D1 settings table, read at most once a minute per instance): none
+    // saved = exactly {min_app} from MIN_APP_VERSION / DEFAULT_MIN_APP, as before
+    const s = await admin.readSettings(usageDb(c.env));
+    const os = c.query("os");
+    // X-Machine-Code (1.8 apps, always, whatever usage_stats says): only to resolve that machine's
+    // unlocks, and only while some default is locked / hidden -- never stored, never logged
+    const acc = await accessFor(c, s);
+    const body = admin.policyBody(minApp(c.env), acc.unavailable ? Object.defineProperty({ ...s }, "unavailable", { value: true }) : s,
+      os === "win" || os === "mac" ? os : "", Date.now(), acc.resolved);
+    // staged rollout ("ทยอยปล่อย"): an early build for this machine (1.8 apps: X-Machine-Code;
+    // old apps send none and never get one). The code is only hashed / looked up, never kept.
+    const rolling = !body.settings_unavailable && admin.rolloutLive(s.rollout);
+    if (rolling) {
+      const code = admin.normalizeMachineCode(typeof c.header === "function" ? c.header("x-machine-code") : "");
+      if (code) {
+        let early = false;
+        if (s.rollout.audience === "grants") {
+          const g = acc.code === code ? { grant: acc.grant } : await admin.readGrant(usageDb(c.env), code);
+          early = admin.grantEarly(g.grant);
+        }
+        const offer = await admin.rolloutOffer(s.rollout, code, early);
+        if (offer) body.offer = offer;
+      }
+    }
+    // the answer may differ per machine (restricted defaults, a rollout running): never cached
+    const restricted = admin.anyRestricted(s);
+    return json(200, body, { "Cache-Control": counted || restricted || rolling || body.settings_unavailable ? "no-store"
+      : "public, s-maxage=60, stale-while-revalidate=60" });
   },
 
-  // GET /api/usage?key=<USAGE_KEY> -> usage aggregates (usageStats). Anything else -- no
-  // USAGE_KEY set, wrong/missing key, other methods -- is a plain 404.
+  // GET /api/usage?key=<USAGE_KEY> (or Authorization: Bearer <USAGE_KEY>) -> usage aggregates
+  // (usageStats). Anything else -- no USAGE_KEY set, wrong/missing key, other methods -- is a
+  // plain 404.
   async usage(c) {
     const nf = () => json(404, { message: "not found" }, { "Cache-Control": "no-store" });
     const secret = String((c.env && c.env.USAGE_KEY) || "").trim();
-    if (c.method !== "GET" || !secret || !(await sameSecret(c.query("key"), secret))) return nf();
+    if (c.method !== "GET" || !secret || !(await sameSecret(usageKeyOf(c), secret))) return nf();
     const db = usageDb(c.env);
     if (!db) return json(503, { message: "no usage database" }, { "Cache-Control": "no-store" });
     try {
@@ -549,23 +720,272 @@ const routes = {
     }
   },
 
+  // POST /api/usage-report {i, v, os, days: [...]} -> 204. The 1.8 app's daily anonymous summary
+  // (./usage_report.js: strict whitelist, else 422). One row per day and install id in D1
+  // (INSERT OR REPLACE: a later send of the same day replaces it). No USAGE_DB (Vercel) -> 204
+  // without storing. No IP, no header is ever stored.
+  async "usage-report"(c) {
+    const NS = { "Cache-Control": "no-store" };
+    if (c.method !== "POST") return json(405, { message: "POST only" }, NS);
+    try {
+      const p = usageReport.validateReport(await c.readJson(usageReport.BODY_MAX * 2));
+      if (!p) return json(422, { message: "invalid usage report" }, NS);
+      if (!allowUsageReport(c.ip)) return json(429, { message: "too many requests" }, NS);
+      const db = usageDb(c.env);
+      if (!db) return { status: 204, headers: NS, body: null };
+      for (const d of p.days) {
+        await db.prepare(INSERT_DAILY).bind(d.day, p.i, usageReport.rowData(p, d)).run();
+      }
+      return { status: 204, headers: NS, body: null };
+    } catch (e) {
+      if (e && (e.status === 413 || e.status === 400)) return json(e.status === 413 ? 422 : 400, { message: "invalid usage report" }, NS);
+      return json(503, { message: "usage database error" }, NS);
+    }
+  },
+
+  // /api/admin/<what> (Cloudflare Pages only; ./admin.js): the back office. Every request needs a
+  // valid Cloudflare Access JWT of an ADMIN_EMAILS address, else 403. Never cached.
+  //   GET me | settings | audit | overview | games | usage
+  //   PUT settings {key, value}       (value null = back to the default)
+  //   POST revert {id}                (sets that audit entry's key back to its old value)
+  async admin(c) {
+    const NS = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+    const hdr = (k) => (typeof c.header === "function" ? c.header(k) : "");
+    const who = await admin.verifyAccess(c.env, hdr("cf-access-jwt-assertion"));
+    if (!who) return json(403, { message: "not allowed" }, NS);
+    // CSRF: a write must be a JSON fetch from the back office page itself (a form or another
+    // site cannot set these): Content-Type application/json, X-Admin: 1, same origin
+    if (c.method !== "GET" && c.method !== "HEAD") {
+      const site = hdr("sec-fetch-site").toLowerCase();
+      const sameOrigin = site ? site === "same-origin" : ADMIN_ORIGINS.includes(hdr("origin"));
+      if (!/^application\/json(\s*;|$)/i.test(hdr("content-type")) || hdr("x-admin") !== "1" || !sameOrigin) {
+        return json(403, { message: "not allowed" }, NS);
+      }
+    }
+    const what = String(c.subpath || "");
+    const db = usageDb(c.env);
+    const ghp = (path) => gh(c.env, path);
+    const need = () => (db ? null : json(503, { message: "no database (USAGE_DB)" }, NS));
+    try {
+      if (c.method === "GET" && what === "me") return json(200, { email: who.email }, NS);
+      if (c.method === "GET" && what === "settings") {
+        if (need()) return need();
+        const s = await admin.readSettings(db, Date.now(), true);
+        const since = usageDay(Date.now() - 6 * DAY_MS);
+        const vers = await rows(db, "SELECT os, v, COUNT(DISTINCT id) AS n FROM seen WHERE day >= ?1 GROUP BY os, v", since).catch(() => []);
+        const updated = await admin.settingVersions(db).catch(() => ({}));
+        // unavailable: D1 could not be read -- the page shows it and does not let anyone save
+        return json(200, { settings: s, unavailable: s.unavailable === true, updated, policy: admin.policyBody(minApp(c.env), s), default_min_app: minApp(c.env),
+          flags: admin.FLAGS, versions_7d: vers.map((r) => ({ os: String(r.os), v: String(r.v), n: Number(r.n) || 0 })) }, NS);
+      }
+      if (c.method === "PUT" && what === "settings") {
+        if (need()) return need();
+        const p = await c.readJson(8192);
+        const keys = Object.keys(p);
+        // "if": the updated_at the page saw (null = no row yet); a newer save meanwhile -> 409
+        // dry_run: true = validate only (the page checks a force-update version before its confirm)
+        if (!keys.includes("key") || !keys.includes("value") || keys.some((k) => !["key", "value", "if", "dry_run"].includes(k))
+            || (p.if !== undefined && p.if !== null && typeof p.if !== "string")
+            || (p.dry_run !== undefined && p.dry_run !== true)) {
+          return json(422, { message: "{key, value, if?, dry_run?} only" }, NS);
+        }
+        // a rollout keeps its salt while the version stays (who is in stays in as the percent grows)
+        const opts = p.key === "rollout" ? { current: (await admin.readSettings(db, Date.now(), true)).rollout || null } : {};
+        const v = await admin.validateSetting(p.key, p.value, ghp, p.key === "game_defaults" ? await knownGameIds(c.env) : null, opts);
+        if (!v.ok) return json(422, { message: v.message }, NS);
+        if (p.dry_run === true) return json(200, { ok: true, dry_run: true, value: v.value }, NS);
+        const r = await admin.writeSetting(db, p.key, v.value, who.email, Date.now(), p.if);
+        if (r.conflict) return json(409, { message: "changed meanwhile: reload and try again" }, NS);
+        return json(200, { ok: true, changed: r.changed, value: v.value, updated_at: r.updated_at }, NS);
+      }
+      if (c.method === "GET" && what === "audit") {
+        if (need()) return need();
+        const list = await rows(db, "SELECT id, at, by, key, old, new FROM audit ORDER BY id DESC LIMIT ?1", 100);
+        return json(200, { audit: list }, NS);
+      }
+      if (c.method === "GET" && what === "grants") {
+        if (need()) return need();
+        return json(200, { grants: await admin.listGrants(db) }, NS);
+      }
+      if (c.method === "PUT" && what === "grants") {
+        if (need()) return need();
+        const p = await c.readJson(8192);
+        const keys = Object.keys(p);
+        if (!keys.includes("machine_code") || !keys.includes("grant") || keys.some((k) => !["machine_code", "grant", "if"].includes(k))
+            || (p.if !== undefined && p.if !== null && typeof p.if !== "string")) {
+          return json(422, { message: "{machine_code, grant, if?} only" }, NS);
+        }
+        const code = admin.normalizeMachineCode(p.machine_code);
+        if (!code) return json(422, { message: "machine code: 32 hex characters" }, NS);
+        let value = null;
+        if (p.grant !== null && isPlainMove(p.grant)) {  // เปลี่ยนรหัส: the grant moves to a new machine code
+          const to = admin.normalizeMachineCode(p.grant.move_to);
+          if (!to || to === code) return json(422, { message: "new machine code: 32 hex characters, not the same" }, NS);
+          const m = await admin.moveGrant(db, code, to, who.email, Date.now(), p.if);
+          if (m.missing) return json(404, { message: "no such grant" }, NS);
+          if (m.conflict) return json(409, { message: "changed meanwhile (or the new code already has a grant)" }, NS);
+          return json(200, { ok: true, changed: true, machine_code: to, updated_at: m.updated_at }, NS);
+        }
+        if (p.grant !== null && isPlainUnbind(p.grant)) value = { unbind: true };
+        else if (p.grant !== null) {
+          const v = admin.validateGrant(p.grant, await knownGameIds(c.env));
+          if (!v.ok) return json(422, { message: v.message }, NS);
+          value = v.value;
+        }
+        const r = await admin.writeGrant(db, code, value, who.email, Date.now(), p.if);
+        if (r.conflict) return json(409, { message: "changed meanwhile: reload and try again" }, NS);
+        return json(200, { ok: true, changed: r.changed, machine_code: code, updated_at: r.updated_at }, NS);
+      }
+      if (c.method === "POST" && what === "revert") {
+        if (need()) return need();
+        const p = await c.readJson(1024);
+        if (!Number.isInteger(p.id) || Object.keys(p).length !== 1) return json(422, { message: "{id} only" }, NS);
+        const [e] = await rows(db, "SELECT key, old FROM audit WHERE id = ?1", p.id);
+        if (!e) return json(404, { message: "no such entry" }, NS);
+        let old = null;
+        try { old = e.old === null || e.old === undefined ? null : JSON.parse(e.old); } catch (_) { old = null; }
+        const gm = /^grant:([0-9a-f]{32})$/.exec(String(e.key));
+        if (gm) {  // a grant goes back to what it was (or away); an unbind is not undone
+          if (e.old === "(bound)") return json(422, { message: "cannot revert an unbind" }, NS);
+          let value = null;
+          if (old !== null) {
+            const v = admin.validateGrant(old, await knownGameIds(c.env));
+            if (!v.ok) return json(422, { message: `cannot revert: ${v.message}` }, NS);
+            value = v.value;
+          }
+          const r = await admin.writeGrant(db, gm[1], value, who.email);
+          if (r.conflict) return json(409, { message: "changed meanwhile: reload and try again" }, NS);
+          return json(200, { ok: true, changed: r.changed, key: e.key, value }, NS);
+        }
+        const v = await admin.validateSetting(String(e.key), old, ghp, null, { keepSalt: true });
+        if (!v.ok) return json(422, { message: `cannot revert: ${v.message}` }, NS);
+        const r = await admin.writeSetting(db, String(e.key), v.value, who.email);
+        return json(200, { ok: true, changed: r.changed, key: e.key, value: v.value }, NS);
+      }
+      if (c.method === "GET" && what === "overview") {
+        const saved = await admin.readSettings(db);
+        const out = { policy: admin.policyBody(minApp(c.env), saved), env_min_app: minApp(c.env), warnings: [] };
+        for (const os of ["win", "mac"]) {  // the env minimum wins over a lower saved one: say so
+          const v = saved[`min_app_${os}`];
+          if (v && admin.cmpVersion(minApp(c.env), v) > 0) out.warnings.push({ os, saved: v, env: minApp(c.env) });
+        }
+        const [win, mac, issues] = await Promise.all([
+          admin.latestWinVersion(ghp).catch(() => null),
+          admin.macLatestVersion(ghp).catch(() => null),
+          ghp(`/repos/${REPO}/issues?state=open&per_page=100`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+        ]);
+        out.latest = { win, mac };
+        const reports = {};
+        for (const it of Array.isArray(issues) ? issues : []) {
+          if (!it || it.pull_request) continue;
+          const labels = (it.labels || []).map((l) => (typeof l === "string" ? l : l && l.name)).filter(Boolean);
+          const g = (labels.find((l) => /^game:[a-z0-9]{1,24}$/.test(l)) || "game:gta6").slice(5);
+          reports[g] = (reports[g] || 0) + 1;
+        }
+        out.reports = reports;
+        out.reports_url = `https://github.com/${REPO}/issues`;
+        if (db) {
+          const st = await usageStats(db).catch(() => null);
+          if (st) out.usage = { today: st.today, dau: st.dau, unique_7d: st.unique_7d, unique_30d: st.unique_30d };
+          // when people use it (last 7 days): the overview's "busiest hours" line
+          try {
+            const since7 = usageDay(Date.now() - 6 * DAY_MS);
+            out.when = usageReport.whenGrid(await rows(db, usageReport.SQL.hours, since7), since7, Date.now());
+          } catch (_) { /* no daily table yet */ }
+        }
+        return json(200, out, NS);
+      }
+      if (c.method === "GET" && what === "games") {
+        const s = await admin.readSettings(db);
+        const [gr, rr] = await Promise.all([
+          ghp(`/repos/${REPO}/contents/${GAMES_PATH}`, { headers: { Accept: "application/vnd.github.raw+json" } }),
+          ghp(`/repos/${REPO}/releases?per_page=50`),
+        ]);
+        const list = gr.ok ? (parseGamesFile(await gr.text()) || []) : [];
+        const rels = rr.ok ? await rr.json() : [];
+        const libs = {};
+        for (const rel of Array.isArray(rels) ? rels : []) {
+          if (!rel || rel.draft) continue;
+          const g = releaseGame(rel.tag_name);
+          const m = /(\d{8}\.\d+)$/.exec(String(rel.tag_name || ""));
+          if (g && m && (!libs[g] || m[1] > libs[g])) libs[g] = m[1];
+        }
+        return json(200, { games: list.map((g) => ({ ...g, library_version: libs[g.id] || null,
+          override: (s.games_override || {})[g.id] || {} })) }, NS);
+      }
+      if (c.method === "GET" && what === "releases") {
+        // the rollout page: recent app releases (prereleases too) + what everyone gets today
+        const [list, win, mac] = await Promise.all([admin.appReleases(ghp), admin.latestWinVersion(ghp).catch(() => null),
+          admin.macLatestVersion(ghp).catch(() => null)]);
+        return json(200, { releases: list, stable: { win, mac } }, NS);
+      }
+      if (c.method === "GET" && what === "usage") {
+        if (need()) return need();
+        return json(200, await usageStats(db), NS);
+      }
+      return json(404, { message: "not found" }, NS);
+    } catch (e) {
+      if (e && e.status === 413) return json(413, { message: "too large" }, NS);
+      if (e && e.status === 400) return json(400, { message: "bad json" }, NS);
+      return json(502, { message: "back office error" }, NS);
+    }
+  },
+
+  // GET /api/games -> {"games": [...]} from games.json (fixed path; no query value is used).
+  async games(c) {
+    if (c.method !== "GET" && c.method !== "HEAD") return json(405, { message: "GET only" });
+    try {
+      const games = await gamesList(c.env);
+      if (!games) return json(503, { message: "games list unavailable" }, { "Cache-Control": "no-store" });
+      // back office defaults, per request: 1.8 apps (X-Machine-Code) get locked games marked and
+      // hidden ones marked hidden (the shelf keeps the one in use); old apps cannot show a lock:
+      // the open games only. All open = the old answer and cache headers exactly.
+      const s = await admin.readSettings(usageDb(c.env));
+      if (!admin.anyRestricted(s)) {
+        return json(200, { games }, { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" });
+      }
+      const acc = await accessFor(c, s);
+      const out = [];
+      for (const g of games) {
+        const a = admin.gameAccess(acc.resolved, g.id);
+        if (a === "open") out.push(g);
+        else if (acc.personal) out.push({ ...g, [a]: true });  // locked: true / hidden: true
+      }
+      // unreadable grant: say so, the app keeps what it had (never a downgrade)
+      const body = acc.unavailable ? { games: out, unavailable: true } : { games: out };
+      return json(200, body, { "Cache-Control": "no-store" });
+    } catch (e) {
+      return fail(e);
+    }
+  },
+
   // GET /api/releases -> the private repo's library releases (lib-* tags) in GitHub's
   // shape, asset urls pointing at <base>/api/asset. CDN-cached for 5 min.
   async releases(c) {
     if (c.method !== "GET" && c.method !== "HEAD") return json(405, { message: "GET only" });
+    // ?game=<id> lists one game's releases (both lib-<ver> and lib-gta6-<ver> for gta6); no game
+    // (or "") is the original behaviour, unchanged
+    const game = c.query("game");
+    if (game !== "" && !validGame(game)) return json(400, { message: "bad game" }, { "Cache-Control": "no-store" });
     try {
-      const r = await gh(c.env, `/repos/${REPO}/releases?per_page=20`);
+      const r = await gh(c.env, `/repos/${REPO}/releases?per_page=${game ? 50 : 20}`);
       if (!r.ok) throw httpError(502, "upstream");
       const data = await r.json();
+      const wantRel = game
+        ? (rel) => releaseGame(rel.tag_name) === game
+        : (rel) => LIB_TAG.test(String(rel.tag_name || ""));
+      const wantAsset = game
+        ? (a) => LIB_ASSET.test(String(a.name || "")) && String(a.name).startsWith(`library-${game}-`)
+        : (a) => LIB_ASSET.test(String(a.name || ""));
       const out = (Array.isArray(data) ? data : [])
-        .filter((rel) => rel && !rel.draft && LIB_TAG.test(String(rel.tag_name || "")))
+        .filter((rel) => rel && !rel.draft && wantRel(rel))
         .map((rel) => ({
           tag_name: rel.tag_name,
           draft: false,
           prerelease: !!rel.prerelease,
           body: String(rel.body || ""),
           assets: (rel.assets || [])
-            .filter((a) => a && LIB_ASSET.test(String(a.name || "")))
+            .filter((a) => a && wantAsset(a))
             .map((a) => ({ name: a.name, size: a.size, url: `${c.base}/api/asset?id=${encodeURIComponent(a.id)}` })),
         }));
       return json(200, out, { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" });
@@ -580,9 +1000,11 @@ function handle(route, ctx) {
 }
 
 module.exports = {
-  REPO, API, LIB_TAG, LIB_ASSET, DEFAULT_MIN_APP, BODY_MAX, JSON_LIMIT,
+  REPO, API, LIB_TAG, LIB_ASSET, GAME_ID, LIB_GAME_TAG, validGame, releaseGame, DEFAULT_MIN_APP, BODY_MAX, JSON_LIMIT,
   httpError, token, gh, json, fail, parseJsonObject, limiter, minApp, validateIssue, handle,
   reportToken, checkReportToken, validateComment: reports.validateComment,
-  usageDay, usageRecord, recordUsage, usageStats, INSERT_SEEN,
+  usageDay, usageRecord, recordUsage, usageStats, INSERT_SEEN, INSERT_DAILY, usageKeyOf, admin,
+  _forgetGames: () => { gamesKept = null; },
   LIBKEY_MIN_APP, INSERT_LIBKEY, libkeyWrap,
+  GAMES_PATH, GAMES_MAX_BYTES, GAMES_MAX, TITLE_MAX, parseGamesFile,
 };

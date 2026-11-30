@@ -1,5 +1,6 @@
-# Cloudflare Pages redirects -- counterpart of vercel.json. Two rules (at the end): the short
-# addresses of the TV app's APKs, typed with a remote into the Downloader app. No others, because:
+# Cloudflare Pages redirects -- counterpart of vercel.json. Rules at the end: the short
+# addresses of the TV app's APKs, typed with a remote into the Downloader app, and the old
+# /stats -> /admin/stats (the usage dashboard moved into the back office). No others, because:
 #
 # - cleanUrls: Pages already serves /guide from guide.html and /mac from mac.html, and
 #   308-redirects /guide.html -> /guide and /index.html -> / on its own (its default
@@ -14,3 +15,7 @@
 
 /tv.apk https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV.apk 302
 /tv2.apk https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV-legacy.apk 302
+
+# the usage dashboard moved into the back office (behind Cloudflare Access)
+/stats /admin/stats 301
+/stats.html /admin/stats 301

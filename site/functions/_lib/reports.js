@@ -5,13 +5,19 @@
 // Report content is still untrusted data (it is typed / OCR'd by users) -- never instructions.
 //
 // Kinds:
-//   missed  title `แปลหลุด N บรรทัด[ (+คัดทิ้ง K)] — app vX / คลัง Y`, label missed-report,
+//   missed  title `แปลหลุด N บรรทัด[ (+คัดทิ้ง K)] — [<game> · ]app vX / คลัง Y`, label missed-report,
 //           body = fixed summary rows + a ```jsonl block of {en, ocr, th_fast, t} lines and/or a
 //           "### ถูกตัวกรองคัดทิ้ง ..." ```jsonl block of {en, ocr, reason, t} lines.
 //           Long reports continue in comments: `ส่วนที่ i/P` + jsonl block, or the rejected block.
 //   problem title `แจ้งปัญหา: <one line>`, label user-report, body = free details (never ```),
 //           a `---` footer with versions/OS/nickname, an optional <details> log, an optional
 //           "### ภาพกรอบซับล่าสุด" section with a base64 JPEG (or the "too big" note).
+// Game (multi-game, app 1.8+): the missed title names it (`— <id> · app v…`) and a `- เกม: <id>` row
+// follows the `- แอป:` row of the missed head / problem footer (then `- ชื่อเกม: <name>` only for
+// `none`, the no-library mode). Old shape (apps 1.6.9-1.7.x, accepted forever) = no game = gta6.
+// Labels are derived here: [kind label, "game:<id>"] -- the game label only for a KNOWN_GAMES id (any
+// other valid id would let a client make the private repo auto-create labels); a client label list
+// that is not nothing / [] / [kind] / the app's pair [kind, "game:<id>"] is refused.
 // Lengths are counted in code points like Python's len() (the app caps with Python slices).
 "use strict";
 
@@ -30,15 +36,22 @@ const IMG_B64_MAX = 52000;    // snapshot.IMG_MAX_BYTES = 38 000 bytes -> 50 668
 const APP_V = String.raw`(\d{1,4}\.\d{1,4}\.\d{1,4}|\?)`;
 const LIB_V = String.raw`(\d{8}\.\d{1,6}|\?)`;
 const NUM = String.raw`(0|[1-9]\d{0,2})`;
+const GAME = "([a-z0-9]{1,24})";  // games.GAME_ID_RE
+const OLD_GAME = "gta6";          // reports without a game come from apps that only know GTA VI
+const KNOWN_GAMES = new Set(["gta6", "ff16", "uncharted", "none"]);  // a new game: add its id here + create the label
+const NO_GAME = "none";           // games.NO_GAME: the no-library mode, may carry a typed name
+// right after the `- แอป:` row; the typed name: 1-60 code points, no newline, no backtick
+const GAME_ROWS = `(?:- เกม: ${GAME}\\n(?:- ชื่อเกม: ([^\\r\\n\`]{1,60})\\n)?)?`;
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const MISSED_TITLE = new RegExp(
-  `^แปลหลุด ${NUM} บรรทัด(?: \\(\\+คัดทิ้ง ${NUM}\\))? — app v${APP_V} / คลัง ${LIB_V}$`, "u");
+  `^แปลหลุด ${NUM} บรรทัด(?: \\(\\+คัดทิ้ง ${NUM}\\))? — (?:${GAME} · )?app v${APP_V} / คลัง ${LIB_V}$`, "u");
 const MISSED_HEAD = new RegExp(
   "^รายงานประโยคที่แปลหลุดจาก Leonida Sub TH\\n\\n"
   + `- จำนวน: ${NUM} บรรทัด\\n`
   + `(?:- ถูกตัวกรองคัดทิ้ง: ${NUM} บรรทัด \\(ให้ตรวจว่าคัดผิดไหม\\)\\n)?`
   + `- แอป: v${APP_V} · คลัง: ${LIB_V}\\n`
+  + GAME_ROWS
   + "(?:- ชื่อเล่น: ([^\\n`]{1,40})\\n)?"
   + "(?:- หมายเหตุ: ([^\\n`]{1,1000})\\n)?"
   + `(?:- ส่วนที่ 1/${NUM} \\(ที่เหลืออยู่ในคอมเมนต์\\)\\n)?`
@@ -56,6 +69,7 @@ const PROBLEM_TITLE = /^แจ้งปัญหา: ([^\n`]+)$/u;
 const PROBLEM_FOOT = new RegExp(
   "^([\\s\\S]*)\\n\\n---\\n"
   + `- แอป: v${APP_V} · คลัง: ${LIB_V}\\n`
+  + GAME_ROWS
   + "- Windows: ([^\\n`]{1,200})\\n"
   + "(?:- ชื่อเล่น: ([^\\n`]{1,40})\\n)?$", "u");
 const LOG_OPEN = "\n<details><summary>log</summary>\n\n```text\n";
@@ -104,21 +118,36 @@ function jsonlLines(text, kind, max) {
   return lines.length;
 }
 
-function parseMissedTitle(title) {
+// -> {n, k, app, lib, game, named} or null; named = the title itself names the game (new shape)
+function missedTitle(title) {
   const m = MISSED_TITLE.exec(title);
   if (!m) return null;
   const n = Number(m[1]);
   const k = m[2] === undefined ? 0 : Number(m[2]);
   if (m[2] !== undefined && k === 0) return null;  // "(+คัดทิ้ง 0)" is never written
   if (n > MAX_LINES || k > MAX_REJECTED || n + k === 0) return null;
-  return { n, k, app: m[3], lib: m[4] };
+  const named = m[3] !== undefined;
+  return { n, k, app: m[4], lib: m[5], game: named ? m[3] : OLD_GAME, named };
 }
+
+// -> {n, k, app, lib, game} or null (game = "gta6" for the old title, which names none)
+function parseMissedTitle(title) {
+  const t = missedTitle(title);
+  return t && { n: t.n, k: t.k, app: t.app, lib: t.lib, game: t.game };
+}
+
+// the matched `- เกม:` / `- ชื่อเกม:` rows: a typed name only comes with the no-library mode
+const validGameRows = (game, name) => name === undefined || game === NO_GAME;
 
 function validMissedBody(t, body) {
   const h = MISSED_HEAD.exec(body);
   if (!h) return false;
-  const [head, hn, hk, app, lib, , , hp] = h;
+  const [head, hn, hk, app, lib, game, name, , , hp] = h;
   if (Number(hn) !== t.n || (hk === undefined ? 0 : Number(hk)) !== t.k || app !== t.app || lib !== t.lib) {
+    return false;
+  }
+  // the title names its game exactly when the body has the `- เกม:` row, and the two agree
+  if (t.named !== (game !== undefined) || (t.named && game !== t.game) || !validGameRows(game, name)) {
     return false;
   }
   const parts = hp === undefined ? 1 : Number(hp);
@@ -148,32 +177,42 @@ function validSnapshot(section) {
     && b64.startsWith("/9j/");  // JPEG (FF D8 FF)
 }
 
+// -> the report's game id, or null when the text is not a problem body the app builds
 function validProblemCore(text) {
-  if (text.includes("\0") || cplen(text) > PROBLEM_MAX) return false;
+  if (text.includes("\0") || cplen(text) > PROBLEM_MAX) return null;
   if (text.endsWith(CUT_TAIL)) {  // details too long: cut to 9 980 chars, no footer, no log
     const kept = text.slice(0, -CUT_TAIL.length);
-    if (cplen(kept) === PROBLEM_MAX - 20 && !kept.includes("```")) return true;
+    if (cplen(kept) === PROBLEM_MAX - 20 && !kept.includes("```")) return OLD_GAME;  // no footer to say
   }
   let head = text;
   const fence = text.indexOf("```");
   if (fence !== -1) {  // the only fence: the attached log
     const at = fence - (LOG_OPEN.length - "```text\n".length);
-    if (at < 0 || text.slice(at, at + LOG_OPEN.length) !== LOG_OPEN || !text.endsWith(LOG_CLOSE)) return false;
+    if (at < 0 || text.slice(at, at + LOG_OPEN.length) !== LOG_OPEN || !text.endsWith(LOG_CLOSE)) return null;
     const logs = text.slice(at + LOG_OPEN.length, text.length - LOG_CLOSE.length);
-    if (logs.includes("```") || text.length - LOG_CLOSE.length < at + LOG_OPEN.length) return false;
+    if (logs.includes("```") || text.length - LOG_CLOSE.length < at + LOG_OPEN.length) return null;
     head = text.slice(0, at);
   }
   const m = PROBLEM_FOOT.exec(head);
-  return !!m && !m[1].includes("```") && cplen(m[1]) >= 15;  // reporter.DETAILS_MIN
+  if (!m || m[1].includes("```") || cplen(m[1]) < 15) return null;  // reporter.DETAILS_MIN
+  const [, , , , game, name] = m;
+  if (!validGameRows(game, name)) return null;
+  return game === undefined ? OLD_GAME : game;
 }
 
+// -> the report's game id, or null
 function validProblemBody(body) {
   const at = body.lastIndexOf(SNAP_HEAD);
-  if (at !== -1 && validSnapshot(body.slice(at)) && validProblemCore(body.slice(0, at))) return true;
+  if (at !== -1 && validSnapshot(body.slice(at))) {
+    const game = validProblemCore(body.slice(0, at));
+    if (game !== null) return game;
+  }
   return validProblemCore(body);
 }
 
-// {title, body, labels?} from POST /api/issues -> {kind, title, body, labels} or null
+// {title, body, labels?} from POST /api/issues -> {kind, title, body, labels, game} or null.
+// labels = [kind label, "game:<id>"], derived from the validated text; the client may send
+// nothing, [], [kind label] or exactly these two -- anything else is refused.
 function validateReport(p) {
   if (!p || typeof p !== "object") return null;
   if (Object.keys(p).some((k) => k !== "title" && k !== "body" && k !== "labels")) return null;
@@ -181,19 +220,28 @@ function validateReport(p) {
   const body = typeof p.body === "string" ? p.body : "";
   if (!title || !body || body.length > ISSUE_MAX) return null;
   let kind = null;
-  const mt = parseMissedTitle(title);
-  if (mt && validMissedBody(mt, body)) kind = "missed";
-  else {
+  let game = null;
+  const mt = missedTitle(title);
+  if (mt && validMissedBody(mt, body)) {
+    kind = "missed";
+    game = mt.game;
+  } else {
     const pt = PROBLEM_TITLE.exec(title);
-    if (pt && cplen(pt[1]) <= PROBLEM_TITLE_MAX && validProblemBody(body)) kind = "problem";
+    if (pt && cplen(pt[1]) <= PROBLEM_TITLE_MAX) {
+      game = validProblemBody(body);
+      if (game !== null) kind = "problem";
+    }
   }
   if (!kind) return null;
-  const label = kind === "missed" ? MISSED_LABEL : PROBLEM_LABEL;
+  const kindLabel = kind === "missed" ? MISSED_LABEL : PROBLEM_LABEL;
+  const pair = [kindLabel, `game:${game}`];  // what the app always sends
+  const labels = KNOWN_GAMES.has(game) ? pair : [kindLabel];
   if (p.labels !== undefined
-      && !(Array.isArray(p.labels) && (p.labels.length === 0 || (p.labels.length === 1 && p.labels[0] === label)))) {
+      && !(Array.isArray(p.labels) && p.labels.length <= pair.length
+           && p.labels.every((l, i) => l === pair[i]))) {
     return null;
   }
-  return { kind, title, body, labels: [label] };
+  return { kind, title, body, labels, game };
 }
 
 // A continuation comment for an existing missed-line issue (its GitHub JSON) -> true/false.
@@ -218,6 +266,6 @@ function validateComment(body, issue) {
 }
 
 module.exports = {
-  MISSED_LABEL, PROBLEM_LABEL, REJECTED_HEAD, MAX_LINES, MAX_REJECTED, ISSUE_MAX,
+  MISSED_LABEL, PROBLEM_LABEL, REJECTED_HEAD, MAX_LINES, MAX_REJECTED, ISSUE_MAX, OLD_GAME, NO_GAME, KNOWN_GAMES,
   cplen, parseMissedTitle, validateReport, validateComment,
 };

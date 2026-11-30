@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สถิติการใช้งาน | Leonida Sub TH</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico?v=20261121" sizes="any">
+<meta name="theme-color" content="#0b1120">
+<style>
+@font-face{font-family:"Prompt";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/prompt-400.woff2) format("woff2")}
+@font-face{font-family:"Prompt";font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/prompt-500.woff2) format("woff2")}
+@font-face{font-family:"Prompt";font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/prompt-600.woff2) format("woff2")}
+:root{
+  --bg:#0b1120; --surface:#131c2f; --surface2:#18223a;
+  --ink:#e6ebf3; --muted:#a6b1c2; --dim:#8a96a8;
+  --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.28);
+  --accent:#7fb0ff; --accent-bg:#2563eb; --radius:12px;
+  /* chart series (dataviz reference palette, dark steps) */
+  --s1:#3987e5; --s2:#199e70; --s3:#d95926; --s4:#c98500;
+  --grid:rgba(148,163,184,.14); --warn:#fab219; --bad:#e66767;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Prompt",system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+header.top{position:sticky;top:0;z-index:20;background:rgba(11,17,32,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px;flex-wrap:wrap;padding:8px 0}
+header h1{font-size:18px;font-weight:600;margin-right:auto}
+header h1 small{display:block;font-size:12.5px;font-weight:400;color:var(--dim)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:2px}
+.seg button{font:inherit;font-size:14px;color:var(--muted);background:none;border:0;border-radius:999px;padding:4px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent-bg);color:#fff}
+.lnk{font:inherit;font-size:13.5px;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+main{padding:20px 0 60px}
+.note{color:var(--muted);font-size:14px;margin:6px 0 0}
+.demo{display:inline-block;font-size:12.5px;padding:4px 12px;border-radius:999px;color:var(--warn);border:1px solid rgba(250,178,25,.45);background:rgba(250,178,25,.1)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.tile{padding:16px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+.tile b{display:block;font-size:28px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile span{display:block;color:var(--muted);font-size:13.5px}
+.tile em{display:block;font-style:normal;color:var(--dim);font-size:12.5px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.tile b{font-size:24px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.card{padding:16px 18px 18px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);min-width:0}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:16px;font-weight:600}
+.card .sub{color:var(--dim);font-size:13px;margin-top:1px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.vbar{width:100%;height:auto;display:block;margin-top:12px;overflow:visible}
+.card.wide .vbar{max-width:760px}
+.vbar text{fill:var(--dim);font-size:11px;font-family:inherit}
+.hb{list-style:none;margin-top:12px;display:grid;gap:9px}
+.hb li{display:grid;grid-template-columns:minmax(96px,34%) 1fr auto;align-items:center;gap:10px;font-size:14px}
+.hb .lab{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .track{display:block;height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}
+.hb .fill{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--s1);min-width:2px}
+.hb .val{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13.5px;min-width:52px;text-align:right}
+@media (max-width:520px){.hb li{grid-template-columns:minmax(0,1.3fr) minmax(48px,1fr) auto;gap:8px}}
+.tblscroll table{min-width:560px}
+.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;background:var(--surface)}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:500;font-size:12.5px}
+td{color:var(--muted)}
+td:first-child{color:var(--ink)}
+.tblscroll{overflow-x:auto}
+details.tbl{margin-top:8px}
+details.tbl summary{cursor:pointer;color:var(--dim);font-size:12.5px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.kv div{padding:12px 14px;border-radius:10px;background:var(--surface2)}
+.kv b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.kv span{font-size:12.5px;color:var(--muted)}
+.kv .bad b{color:var(--bad)}
+@media (max-width:480px){.kv{grid-template-columns:repeat(2,1fr)}}
+.empty{color:var(--dim);font-size:13.5px;margin-top:12px}
+.hm-scroll{overflow-x:auto;margin-top:12px;padding-bottom:4px}
+.hm{display:grid;grid-template-columns:34px repeat(24,minmax(16px,1fr));gap:3px;min-width:560px}
+.hm-c{height:22px;border-radius:4px;font-size:11px;color:var(--dim);display:flex;align-items:center;justify-content:center}
+.hm-h{height:16px;justify-content:flex-start}
+.hm-l{justify-content:flex-start;font-size:12px;color:var(--muted)}
+.hm-key{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--dim)}
+.hm-key i{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgba(57,135,229,.12),rgba(57,135,229,1))}
+#tip{position:fixed;z-index:50;pointer-events:none;padding:8px 12px;border-radius:8px;background:#0f1729;border:1px solid var(--line2);color:var(--ink);font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.45);display:none;max-width:260px}
+.login{max-width:440px;margin:60px auto;padding:24px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+.login h2{font-size:20px;font-weight:600}
+.login p{color:var(--muted);font-size:14.5px;margin-top:6px}
+.login form{display:flex;gap:8px;margin-top:16px}
+.login input{flex:1;min-width:0;font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink)}
+.login button{font:inherit;padding:9px 18px;border-radius:8px;border:0;background:var(--accent-bg);color:#fff;cursor:pointer}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="lnk" href="/admin/" id="back">← หลังบ้าน</a>
+    <h1>สถิติการใช้งาน <small id="asof">Leonida Sub TH · ไม่ระบุตัวตน</small></h1>
+    <div class="seg" role="group" aria-label="ช่วงเวลา">
+      <button type="button" data-win="d7" aria-pressed="true">7 วัน</button>
+      <button type="button" data-win="d30" aria-pressed="false">30 วัน</button>
+    </div>
+    <button type="button" class="lnk" id="logout" hidden>ลืมกุญแจ</button>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <section class="login" id="login" hidden>
+    <h2>ใส่กุญแจอ่านสถิติ</h2>
+    <p>กุญแจ <code>USAGE_KEY</code> จาก Cloudflare เก็บไว้ในเบราว์เซอร์นี้เท่านั้น</p>
+    <form id="keyform"><input id="key" type="password" autocomplete="current-password" aria-label="กุญแจ" required><button type="submit">ดู</button></form>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+  <div id="dash" hidden></div>
+</main>
+<div id="tip" role="tooltip"></div>
+<script src="/admin/stats.js"></script>
+</body>
+</html>

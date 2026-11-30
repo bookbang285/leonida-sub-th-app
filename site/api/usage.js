@@ -1,5 +1,3 @@
-// GET /api/usage?key=<USAGE_KEY> -> anonymous usage aggregates (docs/usage-stats.md); 404 without
-// the key. Vercel has no D1 binding, so with the key it answers 503 (the count lives on Cloudflare).
-// Logic: ../functions/_lib/gh.js
+// /api/usage on Vercel: retired. Only apps <= 1.6.12 reach this host; answer 410 (see _gh.js).
 "use strict";
-module.exports = require("./_gh").vercelHandler("usage");
+module.exports = require("./_gh").gone;

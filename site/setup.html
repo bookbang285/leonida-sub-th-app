@@ -235,7 +235,7 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
     </fieldset>
   </form>
 
-  <noscript><div class="none"><b>หน้านี้ต้องเปิด JavaScript</b><p>ถ้าเปิดไม่ได้ ดูวิธีต่อแบบรูปภาพได้ที่ห้อง #แอปทีวี และ #ถาม-ตอบ ใน <a href="https://discord.gg/qJYg4GHdJj">Discord ของเรา</a></p></div></noscript>
+  <noscript><div class="none"><b>หน้านี้ต้องเปิด JavaScript</b><p>ถ้าเปิดไม่ได้ ดูวิธีลงแอปทีวีได้ที่ <a href="/tv">หน้าแอปทีวี</a> หรือถามในห้อง #ถาม-ตอบ ใน <a href="https://discord.gg/qJYg4GHdJj">Discord ของเรา</a></p></div></noscript>
   <h2 id="ways-h">2. <span id="ways-n" aria-live="polite">คุณทำได้</span></h2>
   <p class="sub" id="ways-sub">กดเลือกแบบที่จะทำ ขั้นตอนด้านล่างจะเปลี่ยนตาม</p>
   <p class="remark" id="rp-note" hidden><b>ใช้ PS Remote Play ต้องรู้ก่อน</b> ให้คอมเชื่อม Remote Play ด้วยบัญชี PSN อีกบัญชี ไม่ใช่บัญชีที่คุณใช้เล่น คุณจะถือจอยต่อกับ PS5 เล่นได้ตามปกติ ให้เข้าเกมด้วยบัญชีหลักที่ PS5 ก่อน แล้วค่อยเชื่อมจากคอม ถ้าใช้บัญชีเดียวกัน Remote Play จะหลุดเมื่อกดปุ่ม PS ที่จอย</p>
@@ -574,9 +574,9 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
         var b = s.brand;
         st("ลงแอป Leonida Sub TH TV บนทีวี",
           (b === "android" ? "<p>เปิดแอป <b>Downloader</b> บนทีวี พิมพ์ <b>leonidasubth.com/tv.apk</b> แล้วติดตั้ง จากนั้นอนุญาต <b>แสดงทับแอปอื่น</b></p><p>ถ้าทีวีไม่มีเมนูแสดงทับแอปอื่น ใช้ <b>leonidasubth.com/tv2.apk</b> แทน</p>"
-            : b === "samsung" ? "<p>Samsung ต้องลงผ่านคอมด้วยไฟล์ install.bat ใช้เวลานานพอสมควร ทำตามรูปในห้อง #แอปทีวี ของ Discord</p><p>จุดที่ติดกันบ่อย: ถ้ากดเลข 1 2 3 4 5 แล้วไม่เข้า Developer Mode ให้เปลี่ยนภาษาเมนูทีวีเป็น English ก่อน และในโปรแกรมบนคอมต้องลงส่วนเสริม Samsung Certificate Extension ด้วย ไม่งั้นจะไม่มี Samsung ให้เลือกตอนสร้างใบรับรอง</p>"
-            : "<p>LG ต้องเปิด Developer Mode บนทีวีก่อน แล้วลงแอปจากคอม ทำตามรูปในห้อง #แอปทีวี ของ Discord</p>") +
-          '<p>ขั้นตอนละเอียดพร้อมรูป: <a href="/tv">หน้าแอปทีวี</a> และห้อง #แอปทีวี ใน Discord</p>',
+            : b === "samsung" ? "<p>Samsung ต้องลงผ่านคอมด้วยไฟล์ install.bat ใช้เวลานานพอสมควร ทำตาม<a href=\"/tv#samsung\">วิธีลง Samsung ทีละขั้นพร้อมภาพ</a></p><p>จุดที่ติดกันบ่อย: ถ้ากดเลข 1 2 3 4 5 แล้วไม่เข้า Developer Mode ให้เปลี่ยนภาษาเมนูทีวีเป็น English ก่อน และในโปรแกรมบนคอมต้องลงส่วนเสริม Samsung Certificate Extension ด้วย ไม่งั้นจะไม่มี Samsung ให้เลือกตอนสร้างใบรับรอง</p>"
+            : "<p>LG ต้องเปิด Developer Mode บนทีวีก่อน แล้วลงแอปจากคอม ทำตาม<a href=\"/tv#lg\">วิธีลง LG ทีละขั้น</a> และกด EXTEND ในแอป Developer Mode สัปดาห์ละครั้ง ไม่งั้นแอปจะถูกถอนออก</p>") +
+          '<p>ขั้นตอนละเอียดพร้อมรูป: <a href="/tv">หน้าแอปทีวี</a> (มีลิงก์โหลดไฟล์ติดตั้ง Samsung / LG ในหน้านั้น)</p>',
           [], ["d-tv"], ["s-tv-install"]);
         st("เปิดแอปบนทีวี รอข้อความสีเขียวว่าเชื่อมกับคอมแล้ว",
           "<p>แอปจะหาคอมในวง Wi-Fi เอง ถ้าไม่เจอ ให้พิมพ์เลข IP ที่เห็นใต้ QR บนคอม</p>",

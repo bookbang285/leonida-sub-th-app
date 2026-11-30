@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ซับไทย GTA VI บนทีวี Android | Leonida Sub TH TV</title>
-<meta name="description" content="แอป Leonida Sub TH TV ให้ซับไทย GTA VI ลอยทับภาพเกมบนทีวี Android TV / Google TV วิธีลงแอป เปิดสิทธิ์ และเชื่อมกับโปรแกรมบนคอม">
+<title>ซับไทย GTA VI บนทีวี Android, Samsung, LG | Leonida Sub TH TV</title>
+<meta name="description" content="แอป Leonida Sub TH TV ให้ซับไทย GTA VI ลอยทับภาพเกมบนทีวี Android TV / Google TV, Samsung และ LG วิธีลงแอปทีละขั้นพร้อมภาพ และวิธีแก้เมื่อซับไม่ขึ้น">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://www.leonidasubth.com/tv">
 <link rel="icon" href="/favicon.ico?v=20261121" sizes="any">
@@ -135,6 +135,60 @@ footer .dc-link{display:inline-flex;align-items:center;gap:6px;vertical-align:-3
 footer .dc-link svg{width:16px;height:16px;flex:none}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toc-fab{transition:none}}
 @media (max-width:480px){.ui{white-space:normal}.toc{padding:16px}.steps>li{padding-left:40px}}
+.brands{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.brands a{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font-weight:500;font-size:16px;text-decoration:none;color:var(--ink);background:var(--surface2);border:1px solid var(--line2);transition:border-color .2s,background .2s}
+.brands a:hover{border-color:var(--accent);background:rgba(127,176,255,.1)}
+.brands a b{color:var(--accent);font-weight:600}
+@media (max-width:480px){.brands a{flex:1 1 100%;justify-content:center}}
+.shot{margin:12px 0 4px;border-radius:10px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);max-width:640px}
+.shot img{width:100%;height:auto}
+.shot.small{max-width:420px}
+.shot figcaption{padding:8px 14px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+.todo{margin:10px 0 4px;max-width:640px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line2);color:var(--muted);font-size:14px;line-height:1.6}
+.where{display:inline-block;margin-right:6px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:600;vertical-align:1px}
+.where.pc{color:#c9dcff;background:rgba(37,99,235,.28)}
+.where.tv{color:#ffe2a8;background:rgba(242,184,75,.2)}
+.path{display:inline-block;font-size:14.5px;padding:0 8px;border-radius:6px;background:var(--surface2);border:1px solid var(--line);color:var(--ink)}
+.reasons{margin-top:14px;max-width:780px;display:grid;gap:8px}
+.reasons div{padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.reasons dt{font-weight:500;color:var(--ink)}
+.reasons dd{color:var(--muted);font-size:15px}
+.alt{padding-left:22px;display:grid;gap:6px;margin-top:4px}
+.alt li::marker{color:var(--accent);font-weight:600}
+.more ul{padding-left:20px;display:grid;gap:4px}
+
+/* readability pass: brand picker, per-brand summary, phases, quiet placeholders */
+.topic>p,.note,.steps>li,.sub li,.tips li,.reasons dd,.more{text-wrap:pretty}
+.brands a{flex-direction:column;align-items:flex-start;gap:0;line-height:1.4}
+.brands a .bt{display:flex;align-items:baseline;gap:8px}
+.brands a small{font-size:13px;font-weight:400;color:var(--muted)}
+@media (max-width:480px){.brands{display:grid;grid-template-columns:1fr 1fr}.brands a{padding:10px 14px;align-items:flex-start}.brands a:first-child{grid-column:1/-1}}
+
+.brief{margin-top:20px;max-width:780px;padding:16px 20px 18px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line2)}
+.brief dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}
+.brief dt{color:var(--dim);font-weight:500;white-space:nowrap}
+.brief dd{color:var(--ink)}
+.brief .map{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.brief .map>b{display:block;font-size:14px;font-weight:500;color:var(--dim);margin-bottom:4px}
+.brief .map ol{list-style:none;display:grid;gap:2px;counter-reset:ph;max-width:520px}
+.brief .map li{counter-increment:ph}
+.brief .map a{display:flex;gap:10px;align-items:baseline;padding:4px 0;color:var(--muted);text-decoration:none;font-size:15px}
+.brief .map a::before{content:counter(ph);flex:none;width:18px;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.brief .map a:hover{color:var(--accent)}
+.brief .map .rg{margin-left:auto;flex:none;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.brief .dl-row{margin-top:16px}
+.brief .warnline{margin-top:12px;font-size:14.5px;color:var(--warn)}
+.brief .warnline a{color:var(--warn)}
+@media (max-width:480px){.brief{padding:14px 16px 16px}.brief dl{grid-template-columns:1fr;gap:0}.brief dd+dt{margin-top:8px}}
+
+.topic h3.phase{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);max-width:780px;scroll-margin-top:76px}
+.topic h3.phase .of{color:var(--accent);font-variant-numeric:tabular-nums}
+.topic h3.phase .rg{font-size:13.5px;font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
+.topic h3.phase+.note{margin-top:4px}
+.steps.long{gap:22px}
+
+/* missing-picture placeholders: present but quiet */
+.todo{display:block;width:fit-content;max-width:min(640px,100%);margin:6px 0 2px;padding:2px 10px;border-radius:6px;border:1px dashed var(--line);color:var(--dim);font-size:12.5px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -151,174 +205,328 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
 
 <main class="wrap" id="top">
 <div class="hero">
-  <h1>ซับไทยลอยบนจอทีวี ด้วย Leonida Sub TH TV</h1>
-  <p class="lead">แอปสำหรับทีวี Android TV / Google TV รับซับไทยจากโปรแกรม Leonida Sub TH บนคอม แล้ววาดทับภาพเกมที่ต่อเข้าช่อง HDMI ของทีวี เล่นบนจอใหญ่ได้โดยไม่ต้องมองจอคอม</p>
+  <h1>ซับไทยบนจอทีวี ด้วยแอป Leonida Sub TH TV</h1>
+  <p class="lead">แอปบนทีวีรับซับไทยจากโปรแกรม Leonida Sub TH บนคอม แล้ววางซับทับภาพเกมจากช่อง HDMI ของทีวี ใช้ได้กับทีวี <b>Android TV / Google TV</b>, <b>Samsung</b> และ <b>LG</b></p>
   <span class="ver">รุ่นทดลอง · ยังไม่รับรองว่าใช้ได้กับทีวีทุกรุ่น</span>
-  <div class="dl-row" id="download">
-    <a class="btn btn-dl" href="https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span class="t">รุ่นปกติ<small>ทีวีส่วนใหญ่ · ลองรุ่นนี้ก่อน</small></span></a>
-    <a class="btn btn-dl" href="https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV-legacy.apk" style="background:var(--surface2);border-color:var(--line2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span class="t">รุ่นสำหรับทีวีรุ่นเก่า<small>ถ้าทีวีไม่มีหน้าเปิดสิทธิ์</small></span></a>
-    <p class="meta">ไม่แน่ใจว่าใช้รุ่นไหน ดู<a href="#which">ข้อ 2</a></p>
-  </div>
+  <nav class="brands" aria-label="เลือกยี่ห้อทีวี">
+    <a href="#android"><span class="bt"><b>1</b> Android TV / Google TV</span><small>ลงแอปจากทีวีได้เลย</small></a>
+    <a href="#samsung"><span class="bt"><b>2</b> Samsung</span><small>ลงผ่านคอม ราว 30 นาที</small></a>
+    <a href="#lg"><span class="bt"><b>3</b> LG</span><small>ลงผ่านคอม ราว 20 นาที</small></a>
+  </nav>
+  <p class="note">ทีวียี่ห้ออื่น (เช่น Hisense ระบบ VIDAA) ยังไม่มีแอป ดูซับบน<a href="/guide#guide-mobile">มือถือ</a> หรือต่อสาย HDMI จากคอมไปทีวีแทน</p>
 </div>
 
 <nav class="toc" id="toc" aria-labelledby="toc-h">
   <h2 id="toc-h">สารบัญ</h2>
   <ol>
     <li><a href="#need">ต้องมีอะไรบ้าง</a></li>
-    <li><a href="#which">เลือกรุ่นของแอป</a></li>
-    <li><a href="#install">ลงแอปบนทีวี</a></li>
-    <li><a href="#perm">เปิดสิทธิ์แสดงทับแอปอื่น</a></li>
-    <li><a href="#pc">เปิดเว็บซับบนคอม แล้วเชื่อมต่อ</a></li>
-    <li><a href="#look">ปรับตำแหน่งและหน้าตาซับ</a></li>
-    <li><a href="#play">เริ่มเล่น</a></li>
+    <li><a href="#android">ทีวี Android TV / Google TV</a></li>
+    <li><a href="#samsung">ทีวี Samsung</a></li>
+    <li><a href="#lg">ทีวี LG</a></li>
+    <li><a href="#daily">ทุกครั้งที่จะเล่น</a></li>
+    <li><a href="#fix">เชื่อมแล้วแต่ซับไม่ขึ้น</a></li>
     <li><a href="#models">ทีวีที่ลองแล้ว</a></li>
-    <li><a href="#fix">ถ้าใช้ไม่ได้</a></li>
   </ol>
 </nav>
 
 <section class="topic" id="need">
   <h2><span class="no">1</span>ต้องมีอะไรบ้าง</h2>
-  <p>แอปบนทีวีทำหน้าที่แสดงซับอย่างเดียว ตัวที่อ่านซับอังกฤษและแปลยังเป็นโปรแกรมบนคอมเหมือนเดิม</p>
+  <p>แอปบนทีวีแสดงซับอย่างเดียว ตัวที่อ่านซับอังกฤษและแปลยังเป็นโปรแกรมบนคอม</p>
   <ul class="steps">
-    <li><span class="n">1</span><b>ทีวีระบบ Android TV หรือ Google TV</b> (Android 5 ขึ้นไป) เช่น Sony, TCL, Xiaomi, Sharp, Panasonic, Hisense บางรุ่น
-      <ul class="sub"><li>ทีวี Samsung (Tizen) และ LG (webOS) ใช้ไม่ได้ เพราะไม่ใช่ระบบ Android</li>
+    <li><span class="n">1</span><b>ทีวี Android TV / Google TV</b> (Android 5 ขึ้นไป เช่น Sony, TCL, Xiaomi, Sharp, Panasonic) <b>หรือ Samsung</b> (Tizen) <b>หรือ LG</b> (webOS)
+      <ul class="sub"><li>Samsung และ LG ลงแอปผ่านคอม ครั้งแรกใช้เวลาราว 20–30 นาที</li>
       <li>กล่อง Android TV ที่เสียบเข้าช่อง HDMI ของทีวีใช้ไม่ได้ เพราะกล่องวาดทับภาพจากช่อง HDMI อื่นไม่ได้</li></ul></li>
-    <li><span class="n">2</span><b>คอมที่เปิดโปรแกรม Leonida Sub TH</b> และรับภาพเกมอยู่ (การ์ดแคปเจอร์หรือ PS Remote Play) ตาม<a href="/guide">คู่มือ Windows</a> หรือ<a href="/mac">คู่มือ Mac</a></li>
-    <li><span class="n">3</span><b>คอมกับทีวีต่อเครือข่ายบ้านวงเดียวกัน</b> (Wi-Fi หรือสาย LAN ของเราเตอร์ตัวเดียวกัน)</li>
+    <li><span class="n">2</span><b>คอมที่เปิดโปรแกรม Leonida Sub TH</b> (รุ่น 1.7.2 ขึ้นไป) และเห็นภาพเกมอยู่ ตาม<a href="/setup">วิธีต่อสาย</a> หรือ<a href="/guide">คู่มือ Windows</a> / <a href="/mac">คู่มือ Mac</a></li>
+    <li><span class="n">3</span><b>คอมกับทีวีต่อเราเตอร์ตัวเดียวกัน</b> (Wi-Fi หรือสาย LAN ไม่ใช่ Guest Wi-Fi)</li>
   </ul>
   <div class="tips">
     <h3>ต่อสายอย่างไร</h3>
     <ul>
-      <li>ใช้การ์ดแคปเจอร์ที่มีช่อง HDMI OUT: เครื่องเกม → HDMI IN ของการ์ด, HDMI OUT ของการ์ด → ทีวี, USB ของการ์ด → คอม</li>
-      <li>ใช้ PS Remote Play: เครื่องเกมต่อทีวีตามปกติ คอมรับภาพผ่าน Remote Play</li>
+      <li>การ์ดแคปเจอร์ที่มีช่อง HDMI OUT: เครื่องเกม → HDMI IN ของการ์ด, HDMI OUT ของการ์ด → ทีวี, USB ของการ์ด → คอม</li>
+      <li>PS Remote Play: เครื่องเกมต่อทีวีตามปกติ คอมรับภาพผ่าน Remote Play (ดู<a href="/setup">วิธีต่อสาย</a> เรื่องบัญชี PSN อีกบัญชี)</li>
     </ul>
   </div>
 </section>
 
-<section class="topic" id="which">
-  <h2><span class="no">2</span>เลือกรุ่นของแอป</h2>
-  <p>แอปมีสองรุ่น ทำงานเหมือนกันทุกอย่าง ต่างกันที่วิธีได้สิทธิ์วาดซับทับจอ</p>
+<section class="topic" id="android">
+  <h2><span class="no">2</span>ทีวี Android TV / Google TV</h2>
+  <p>ทำครั้งเดียว ครั้งต่อไปเปิดทีวีแล้วเล่นได้เลย ซับลอยทับทุกหน้าจอของทีวี</p>
+  <div class="brief">
+    <dl>
+      <dt>ต้องมี</dt><dd>รีโมตทีวี และแอป <b>Downloader</b> จาก Google Play (ลงในส่วนที่ 2)</dd>
+      <dt>ลงแอป</dt><dd>ทำบนทีวี ส่วนคอมใช้ตอนเชื่อมในส่วนที่ 4</dd>
+    </dl>
+    <div class="map">
+      <b>มี 5 ส่วน</b>
+      <ol>
+        <li><a href="#which">เลือกรุ่นของแอป</a></li>
+        <li><a href="#install">ลงแอปด้วย Downloader<span class="rg">ขั้น 1–5</span></a></li>
+        <li><a href="#perm">เปิดสิทธิ์แสดงทับแอปอื่น<span class="rg">ขั้น 1–3</span></a></li>
+        <li><a href="#pc">เชื่อมกับคอม<span class="rg">ขั้น 1–2</span></a></li>
+        <li><a href="#look">ปรับซับแล้วเริ่มเล่น<span class="rg">ขั้น 1–3</span></a></li>
+      </ol>
+    </div>
+  </div>
+
+  <h3 class="method phase" id="which"><span><span class="of">ส่วนที่ 1/5</span> เลือกรุ่นของแอป</span></h3>
   <ul class="steps">
-    <li><span class="n">A</span><b>รุ่นปกติ</b> ที่อยู่สั้น <code>www.leonidasubth.com/tv.apk</code>
-      <ul class="sub"><li>ลองรุ่นนี้ก่อน ลงได้กับ Android TV / Google TV ตั้งแต่ Android 5 ขึ้นไป</li>
-      <li>ต้องเปิดสิทธิ์ "แสดงทับแอปอื่น" ในตั้งค่าของทีวีหนึ่งครั้ง</li></ul></li>
+    <li><span class="n">A</span><b>รุ่นปกติ</b> ลองรุ่นนี้ก่อน ที่อยู่สั้น <code>www.leonidasubth.com/tv.apk</code></li>
     <li><span class="n">B</span><b>รุ่นสำหรับทีวีรุ่นเก่า</b> ที่อยู่สั้น <code>www.leonidasubth.com/tv2.apk</code>
-      <ul class="sub"><li>ใช้เมื่อทีวีไม่มีหน้าตั้งค่าสิทธิ์นั้น (ผู้ผลิตบางรายตัดออก เช่น Panasonic บางรุ่น) รุ่นนี้ได้สิทธิ์เองตอนติดตั้ง</li>
-      <li>ลงได้เฉพาะ Android 13 หรือต่ำกว่า ตอนเปิดครั้งแรกทีวีจะเตือนว่าแอปทำมาสำหรับ Android รุ่นเก่า กด OK ได้</li>
-      <li>ถ้าลงรุ่นปกติไว้ก่อน ให้ถอนออกแล้วค่อยลงรุ่นนี้</li></ul></li>
+      <ul class="sub"><li>ใช้เมื่อทีวีไม่มีหน้าเปิดสิทธิ์ "แสดงทับแอปอื่น" (เช่น Panasonic บางรุ่น) ลงได้เฉพาะ Android 13 หรือต่ำกว่า</li>
+      <li>ถ้าลงรุ่นปกติไว้แล้ว ให้ถอนออกก่อน</li></ul></li>
   </ul>
-</section>
-
-<section class="topic" id="install">
-  <h2><span class="no">3</span>ลงแอปบนทีวี</h2>
-  <p>แอปยังไม่อยู่ใน Google Play จึงลงจากไฟล์ APK มีสองวิธี เลือกวิธีที่สะดวก</p>
-  <h3 class="method">วิธีที่ 1: แอป Downloader บนทีวี</h3>
-  <ol class="steps">
-    <li><span class="n">1</span>บนทีวี เปิด <b>Google Play</b> ค้นหา <span class="ui">Downloader</span> (ของ AFTVnews ไอคอนสีส้ม) แล้วติดตั้ง</li>
-    <li><span class="n">2</span>เปิด Downloader ครั้งแรกกด <span class="ui">Allow</span> ให้แอปเข้าถึงไฟล์</li>
-    <li><span class="n">3</span>ในช่องที่อยู่ พิมพ์ที่อยู่สั้นของรุ่นที่เลือกในข้อ 2 แล้วกด <span class="ui">Go</span> รอโหลดไฟล์</li>
-    <li><span class="n">4</span>ทีวีจะเตือนว่ายังไม่อนุญาตให้ Downloader ติดตั้งแอป กด <span class="ui">Settings</span> แล้วเปิดสวิตช์ของ <b>Downloader</b> ในหน้า <span class="ui">Install unknown apps</span> จากนั้นกดย้อนกลับ</li>
-    <li><span class="n">5</span>กด <span class="ui">Install</span> เมื่อเสร็จกด <span class="ui">Open</span></li>
-  </ol>
-  <p class="note">ทีวีที่หน่วยความจำน้อย Downloader อาจค้าง ถ้าเป็นแบบนั้นใช้วิธีที่ 2</p>
-  <h3 class="method">วิธีที่ 2: แฟลชไดรฟ์</h3>
-  <ol class="steps">
-    <li><span class="n">1</span>บนคอม โหลดไฟล์ APK จากปุ่มด้านบน ก๊อปลงแฟลชไดรฟ์</li>
-    <li><span class="n">2</span>เสียบแฟลชไดรฟ์เข้าทีวี เปิดแอปจัดการไฟล์ของทีวี หาไฟล์ APK แล้วกดเปิด</li>
-    <li><span class="n">3</span>อนุญาตให้แอปจัดการไฟล์ติดตั้งแอป แล้วกด <span class="ui">Install</span></li>
-  </ol>
-  <div class="tips warn">
-    <h3>ระวังเรื่องฮาร์ดดิสก์ภายนอก</h3>
-    <ul>
-      <li>ใช้แฟลชไดรฟ์ที่เป็น FAT32 หรือ exFAT ทีวีหลายรุ่นอ่านฮาร์ดดิสก์แบบ NTFS ไม่ได้</li>
-      <li>ถ้าทีวีขึ้นว่าไดรฟ์เสียหายและเสนอให้ซ่อม (Fix) หรือตั้งเป็นที่เก็บข้อมูลของเครื่อง <b>อย่ากดตกลง</b> เพราะทีวีจะล้างข้อมูลในไดรฟ์ทั้งหมด</li>
-    </ul>
+  <div class="dl-row" id="download">
+    <a class="btn btn-dl" href="https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span class="t">โหลดรุ่นปกติ<small>ทีวีส่วนใหญ่ · ลองรุ่นนี้ก่อน</small></span></a>
+    <a class="btn btn-dl" href="https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV-legacy.apk" style="background:var(--surface2);border-color:var(--line2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span class="t">รุ่นสำหรับทีวีรุ่นเก่า<small>ถ้าทีวีไม่มีหน้าเปิดสิทธิ์</small></span></a>
   </div>
-</section>
 
-<section class="topic" id="perm">
-  <h2><span class="no">4</span>เปิดสิทธิ์แสดงทับแอปอื่น</h2>
-  <p>ขั้นนี้สำหรับรุ่นปกติ ถ้าลงรุ่นสำหรับทีวีรุ่นเก่า แอปได้สิทธิ์แล้ว ข้ามไปข้อ 5</p>
-  <ol class="steps">
-    <li><span class="n">1</span>เปิดแอป Leonida Sub TH TV กดปุ่ม <span class="ui">เปิดสิทธิ์ "แสดงทับแอปอื่น"</span></li>
-    <li><span class="n">2</span>ในรายการที่ทีวีเปิดขึ้นมา (Display over other apps) เลือก <b>Leonida Sub TH TV</b> แล้วเปิดสวิตช์</li>
-    <li><span class="n">3</span>กดย้อนกลับมาที่แอป ปุ่มเปิดสิทธิ์จะหายไป และมีซับตัวอย่างขึ้นบนจอ</li>
-  </ol>
-  <div class="tips warn">
-    <h3>ทีวีบางรุ่นไม่มีหน้านี้</h3>
-    <ul><li>ถ้ากดปุ่มแล้วไม่มีอะไรเปิด หรือไม่มีชื่อแอปในรายการ ให้ถอนแอปออก แล้วลง<a href="#which">รุ่นสำหรับทีวีรุ่นเก่า</a>แทน</li></ul>
-  </div>
-</section>
-
-<section class="topic" id="pc">
-  <h2><span class="no">5</span>เปิดเว็บซับบนคอม แล้วเชื่อมต่อ</h2>
-  <ol class="steps">
-    <li><span class="n">1</span>บนคอม เปิดโปรแกรม Leonida Sub TH ที่หน้าแรกกด <span class="ui">เปิดเว็บซับ + QR</span> (ตัวเดียวกับที่ใช้ดูซับบนมือถือ)</li>
-    <li><span class="n">2</span>ถ้า Windows ถามเรื่องไฟร์วอลล์ ให้กดอนุญาตสำหรับเครือข่ายส่วนตัว</li>
-    <li><span class="n">3</span>บนทีวี แอปจะค้นหาคอมในเครือข่ายเอง ถ้าเจอเครื่องเดียวจะเชื่อมให้ทันที ถ้าเจอหลายเครื่องให้กดเลือก</li>
-    <li><span class="n">4</span>เมื่อปุ่มของคอมขึ้นเครื่องหมาย ✓ และมีข้อความสีเขียว <b>เชื่อมกับคอม … แล้ว พร้อมใช้</b> คือเสร็จ ครั้งต่อไปแอปจำคอมเครื่องนี้ไว้</li>
+  <h3 class="method phase" id="install"><span><span class="of">ส่วนที่ 2/5</span> ลงแอปด้วยแอป Downloader บนทีวี</span></h3>
+  <ol class="steps long">
+    <li><span class="n">1</span><span class="where tv">บนทีวี</span>เปิด <b>Google Play</b> ค้นหา <span class="ui">Downloader</span> (ไอคอนสีส้มของ AFTVnews) แล้วกดติดตั้ง<figure class="todo" data-todo="todo-android-downloader-store" role="img" aria-label="ยังไม่มีภาพจริง: หน้า Downloader ใน Google Play บนทีวี">ยังไม่มีภาพของขั้นนี้ (หน้า Downloader ใน Google Play บนทีวี)</figure></li>
+    <li><span class="n">2</span><span class="where tv">บนทีวี</span>เปิด Downloader ครั้งแรกกด <span class="ui">Allow</span><figure class="todo" data-todo="todo-android-downloader-allow" role="img" aria-label="ยังไม่มีภาพจริง: Downloader ขอสิทธิ์เข้าถึงไฟล์ ปุ่ม Allow">ยังไม่มีภาพของขั้นนี้ (Downloader ขอสิทธิ์เข้าถึงไฟล์ ปุ่ม Allow)</figure></li>
+    <li><span class="n">3</span><span class="where tv">บนทีวี</span>ในช่องที่อยู่ พิมพ์ <code>www.leonidasubth.com/tv.apk</code> แล้วกด <span class="ui">Go</span><figure class="todo" data-todo="todo-android-downloader-url" role="img" aria-label="ยังไม่มีภาพจริง: ช่องที่อยู่ของ Downloader ที่พิมพ์ www.leonidasubth.com/tv.apk">ยังไม่มีภาพของขั้นนี้ (ช่องที่อยู่ของ Downloader ที่พิมพ์ www.leonidasubth.com/tv.apk)</figure></li>
+    <li><span class="n">4</span><span class="where tv">บนทีวี</span>ทีวีเตือนเรื่องติดตั้งแอป: กด <span class="ui">Settings</span> เปิดสวิตช์ของ <b>Downloader</b> แล้วกดย้อนกลับ<figure class="todo" data-todo="todo-android-unknown-apps" role="img" aria-label="ยังไม่มีภาพจริง: หน้า Install unknown apps ที่เปิดสวิตช์ของ Downloader">ยังไม่มีภาพของขั้นนี้ (หน้า Install unknown apps ที่เปิดสวิตช์ของ Downloader)</figure></li>
+    <li><span class="n">5</span><span class="where tv">บนทีวี</span>กด <span class="ui">Install</span> แล้วกด <span class="ui">Open</span><figure class="todo" data-todo="todo-android-install" role="img" aria-label="ยังไม่มีภาพจริง: หน้าติดตั้งแอปของ Android TV ปุ่ม Install">ยังไม่มีภาพของขั้นนี้ (หน้าติดตั้งแอปของ Android TV ปุ่ม Install)</figure></li>
   </ol>
   <details>
-    <summary>แอปหาคอมไม่เจอ</summary>
-    <div class="more">ดูเลข IP ของคอมจากที่อยู่ใต้ QR ในโปรแกรม (เช่น <code>http://192.168.1.20:8765</code>) แล้วพิมพ์เลข <code>192.168.1.20</code> ในช่อง IP ของแอปบนทีวี กด <span class="ui">เชื่อมต่อกับ IP นี้</span> ถ้ายังไม่ได้ ตรวจว่าคอมกับทีวีอยู่เราเตอร์เดียวกัน และเราเตอร์ไม่ได้เปิดโหมดแยกอุปกรณ์ (AP isolation / Guest Wi-Fi)</div>
+    <summary>Downloader ค้าง: ลงจากแฟลชไดรฟ์แทน</summary>
+    <div class="more"><ol class="alt">
+      <li>บนคอม กดปุ่มโหลดด้านบน แล้วก๊อปไฟล์ APK ลงแฟลชไดรฟ์ (FAT32 หรือ exFAT)</li>
+      <li>เสียบแฟลชไดรฟ์เข้าทีวี เปิดแอปจัดการไฟล์ของทีวี แล้วกดไฟล์ APK</li>
+      <li>อนุญาตให้แอปจัดการไฟล์ติดตั้งแอป แล้วกด <span class="ui">Install</span></li>
+    </ol>
+    <p class="note">ถ้าทีวีบอกว่าไดรฟ์เสียและให้กด Fix หรือให้ตั้งเป็นที่เก็บข้อมูลของเครื่อง <b>อย่ากด</b> ข้อมูลในไดรฟ์จะถูกล้าง</p></div>
   </details>
-</section>
 
-<section class="topic" id="look">
-  <h2><span class="no">6</span>ปรับตำแหน่งและหน้าตาซับ</h2>
-  <p>ระหว่างที่เปิดหน้าตั้งค่าของแอป จะมีซับตัวอย่างค้างอยู่บนจอ ปรับอะไรก็เห็นผลทันที</p>
-  <ul class="steps">
-    <li><span class="n">1</span><b>ตำแหน่ง</b>: กด <span class="ui">ขยับตำแหน่งซับ</span> แล้วใช้ลูกศรบนรีโมตพาซับไปวางตรงไหนของจอก็ได้ กด OK เมื่อพอใจ ค่าเริ่มต้นอยู่กลางบน เพื่อไม่ทับซับอังกฤษของเกม</li>
-    <li><span class="n">2</span><b>ขนาดตัวอักษร</b> และ <b>บรรทัดอังกฤษใต้ซับไทย</b>: กดปุ่มเพื่อเปลี่ยนทีละขั้น</li>
-    <li><span class="n">3</span><b>หน้าตาซับ</b>: เลือกได้สองแบบ
-      <ul class="sub"><li>ตามที่ตั้งไว้ในโปรแกรมบนคอม: ฟอนต์ สี ขอบ และพื้นหลังเหมือนบนคอม แก้ที่คอมแล้วทีวีเปลี่ยนตาม (ต้องใช้โปรแกรมบนคอมรุ่น 1.7.2 ขึ้นไป)</li>
-      <li>ตั้งเองบนทีวี: เลือกฟอนต์ น้ำหนัก สีตัวอักษร ขอบหรือเงา และพื้นหลังด้วยรีโมต</li></ul></li>
-    <li><span class="n">4</span><b>พื้นหลังซับ</b>: ค่าเริ่มต้นคือไม่มีพื้นหลัง มีแต่ตัวหนังสือลอยบนภาพเกม ถ้าอ่านยากเลือกแบบโปร่งหรือทึบได้</li>
-  </ul>
-</section>
-
-<section class="topic" id="play">
-  <h2><span class="no">7</span>เริ่มเล่น</h2>
-  <ol class="steps">
-    <li><span class="n">1</span>ตั้งค่าเสร็จแล้วกดปุ่ม Home หรือสลับไปช่อง HDMI ของเครื่องเกมได้เลย ไม่ต้องเปิดแอปค้างไว้ ซับจะลอยอยู่บนภาพ</li>
-    <li><span class="n">2</span>ซับขึ้นเมื่อโปรแกรมบนคอมจับบทพูดได้ ถ้ากด F1 หยุดซับบนคอม ซับบนทีวีจะหยุดด้วย</li>
-    <li><span class="n">3</span>จะปิดซับบนทีวีชั่วคราว เปิดแอปแล้วกด <span class="ui">หยุดแสดงซับชั่วคราว</span></li>
-    <li><span class="n">4</span>เปิดทีวีครั้งหน้า แอปเริ่มทำงานเองเมื่อทีวีเปิดเครื่อง ถ้าซับไม่ขึ้น เปิดแอปหนึ่งครั้ง</li>
+  <h3 class="method phase" id="perm"><span><span class="of">ส่วนที่ 3/5</span> เปิดสิทธิ์แสดงทับแอปอื่น</span></h3>
+  <p class="note">รุ่นสำหรับทีวีรุ่นเก่าได้สิทธิ์เองแล้ว ข้ามไปหัวข้อถัดไป</p>
+  <ol class="steps long">
+    <li><span class="n">1</span><span class="where tv">บนทีวี</span>เปิดแอป Leonida Sub TH TV แล้วกดปุ่มสีส้ม <span class="ui">เปิดสิทธิ์ "แสดงทับแอปอื่น"</span><figure class="shot"><img src="/assets/tv/android-permission-button.png" width="960" height="540" loading="lazy" alt="หน้าแรกของแอปบนทีวี มีปุ่มสีส้ม เปิดสิทธิ์ แสดงทับแอปอื่น อยู่ด้านบน"></figure></li>
+    <li><span class="n">2</span><span class="where tv">บนทีวี</span>ในหน้า <b>Display over other apps</b> เลือก <b>Leonida Sub TH TV</b> แล้วเปิดสวิตช์<figure class="shot"><img src="/assets/tv/android-permission-switch.png" width="960" height="540" loading="lazy" alt="หน้าตั้งค่า Display over other apps ของ Android TV มีรายชื่อแอปและสวิตช์ของ Leonida Sub TH TV"></figure></li>
+    <li><span class="n">3</span><span class="where tv">บนทีวี</span>กดย้อนกลับมาที่แอป ปุ่มสีส้มหายไป และมีซับตัวอย่างขึ้นบนจอ<figure class="shot"><img src="/assets/tv/android-sample.png" width="960" height="540" loading="lazy" alt="หน้าตั้งค่าของแอปบนทีวี มีข้อความ ตัวอย่างซับไทยบนทีวี ลอยอยู่ด้านบนของจอ"></figure></li>
   </ol>
-  <p class="note">ซับบนทีวีมาช้ากว่าบนคอมเล็กน้อยตามความเร็วของ Wi-Fi ถ้าช้าจนสังเกตได้ ลองต่อคอมหรือทีวีด้วยสาย LAN</p>
+
+  <h3 class="method phase" id="pc"><span><span class="of">ส่วนที่ 4/5</span> เชื่อมกับคอม</span></h3>
+  <ol class="steps long">
+    <li><span class="n">1</span><span class="where pc">บนคอม</span>ในโปรแกรม Leonida Sub TH กด <span class="ui">เปิดเว็บซับ + QR</span> จะเห็นเลข IP ของคอมใต้ที่อยู่เว็บ<figure class="shot"><img src="/assets/tv/pc-lan-waiting.png" width="752" height="296" loading="lazy" alt="การ์ด มือถือ / ทีวี ในโปรแกรมบนคอม แสดง QR ที่อยู่ http://192.168.1.23:8765/ และบรรทัด แอปทีวี: ใส่ IP 192.168.1.23 พร้อมลิงก์ วิธีลงแอปทีวี"></figure></li>
+    <li><span class="n">2</span><span class="where tv">บนทีวี</span>รอแอปบนทีวีหาคอมเอง จนขึ้นข้อความสีเขียว <b>เชื่อมกับคอม … แล้ว</b><figure class="shot"><img src="/assets/tv/android-connected.png" width="960" height="540" loading="lazy" alt="หน้าตั้งค่าของแอปบนทีวี ส่วนคอมที่เปิดโปรแกรม มีข้อความสีเขียว เชื่อมกับคอมแล้ว ปุ่มค้นหาอีกครั้ง และช่องใส่ IP"></figure><ul class="sub"><li>หาไม่เจอ: พิมพ์เลข IP จากขั้นที่ 1 ในช่อง IP แล้วกด <span class="ui">เชื่อมต่อกับ IP นี้</span></li><li>ยังไม่เจอ: Windows อาจบล็อกอยู่ ดู<a href="/guide#guide-firewall">แก้ไฟร์วอลล์</a></li></ul></li>
+  </ol>
+
+  <h3 class="method phase" id="look"><span><span class="of">ส่วนที่ 5/5</span> ปรับซับแล้วเริ่มเล่น</span></h3>
+  <ol class="steps long">
+    <li><span class="n">1</span><span class="where tv">บนทีวี</span>กด <span class="ui">ขยับตำแหน่งซับ</span> แล้วใช้ลูกศรบนรีโมตพาซับไปวาง กด OK เมื่อพอใจ<figure class="shot"><img src="/assets/tv/android-position.png" width="960" height="540" loading="lazy" alt="ปุ่ม ขยับตำแหน่งซับ ถูกเลือกอยู่ในหน้าตั้งค่าของแอปบนทีวี มีปุ่มขนาดตัวอักษรและบรรทัดอังกฤษอยู่ด้านล่าง"></figure></li>
+    <li><span class="n">2</span><span class="where tv">บนทีวี</span>เลือก <span class="ui">หน้าตาซับ</span>: ตามที่ตั้งไว้ในโปรแกรมบนคอม หรือตั้งฟอนต์ สี ขอบ เองบนทีวี<figure class="shot"><img src="/assets/tv/android-look.png" width="960" height="540" loading="lazy" alt="ส่วนหน้าตาซับในแอปบนทีวี: หน้าตาซับ ฟอนต์ Prompt น้ำหนักตัวอักษร และสีตัวอักษร"></figure></li>
+    <li><span class="n">3</span><span class="where tv">บนทีวี</span>กดปุ่ม <b>Home</b> หรือสลับไปช่อง HDMI ของเครื่องเกม ซับลอยทับภาพเกมเอง ไม่ต้องเปิดแอปค้างไว้<figure class="todo" data-todo="todo-android-play" role="img" aria-label="ยังไม่มีภาพจริง: ทีวี Android ที่ซับไทยลอยทับภาพเกมจากช่อง HDMI">ยังไม่มีภาพของขั้นนี้ (ทีวี Android ที่ซับไทยลอยทับภาพเกมจากช่อง HDMI)</figure></li>
+  </ol>
+  <span id="play"></span>
 </section>
 
-<section class="topic" id="models">
-  <h2><span class="no">8</span>ทีวีที่ลองแล้ว</h2>
-  <p>แอปเพิ่งออก รายชื่อนี้มาจากเครื่องที่ทีมและผู้ใช้ลองจริง ทีวีที่ไม่อยู่ในรายชื่อคือยังไม่มีใครรายงาน ไม่ได้แปลว่าใช้ไม่ได้</p>
-  <ul class="steps">
-    <li><span class="n">✓</span><b>Panasonic GX655</b> (Android 9) ใช้ได้ด้วยรุ่นสำหรับทีวีรุ่นเก่า ซับทับช่อง HDMI ได้</li>
-  </ul>
-  <p class="note">ลองแล้วได้หรือไม่ได้ ช่วยแจ้งใน Discord พร้อมบรรทัด "ทีวีเครื่องนี้: …" ที่อยู่ล่างสุดของหน้าจอแอป (ยี่ห้อ รุ่น และเวอร์ชัน Android) และบอกว่าใช้รุ่นไหนของแอป</p>
+<section class="topic" id="samsung">
+  <h2><span class="no">3</span>ทีวี Samsung</h2>
+  <p>แอปยังไม่อยู่ในร้านแอปของ Samsung จึงต้องลงผ่านคอมด้วยโปรแกรมของ Samsung ทำครั้งเดียว</p>
+  <div class="brief">
+    <dl>
+      <dt>ใช้เวลา</dt><dd>ราว 30 นาที</dd>
+      <dt>ต้องมี</dt><dd>คอม, บัญชี Samsung, รีโมตทีวี</dd>
+      <dt>สลับไปมา</dt><dd>ทำบนคอมกับบนทีวีสลับกัน ดูป้าย <span class="where pc">บนคอม</span><span class="where tv">บนทีวี</span> หน้าแต่ละขั้น</dd>
+    </dl>
+    <div class="map">
+      <b>มี 5 ส่วน รวม 24 ขั้น</b>
+      <ol>
+        <li><a href="#samsung-pc">เตรียมโปรแกรมบนคอม<span class="rg">ขั้น 1–4</span></a></li>
+        <li><a href="#samsung-dev">เปิด Developer mode บนทีวี<span class="rg">ขั้น 5–8</span></a></li>
+        <li><a href="#samsung-link">ให้คอมรู้จักทีวี<span class="rg">ขั้น 9–12</span></a></li>
+        <li><a href="#samsung-cert">สร้างใบรับรอง Samsung<span class="rg">ขั้น 13–19</span></a></li>
+        <li><a href="#samsung-run">ลงแอปแล้วเริ่มเล่น<span class="rg">ขั้น 20–24</span></a></li>
+      </ol>
+    </div>
+    <div class="dl-row">
+      <a class="btn btn-dl" href="https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV-tizen.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span class="t">โหลดแอป Samsung<small>LeonidaSubTV-tizen.zip · ใช้ในขั้นที่ 1</small></span></a>
+    </div>
+  </div>
+  <p class="note">ดูวิธีเปิด Developer mode จาก Samsung เองได้ที่<a href="https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html" target="_blank" rel="noopener">หน้า TV Device ของ Samsung</a></p>
+
+  <h3 class="method phase" id="samsung-pc"><span><span class="of">ส่วนที่ 1/5</span> เตรียมโปรแกรมบนคอม</span><span class="rg">ขั้น 1–4 · บนคอม</span></h3>
+  <ol class="steps long">
+    <li><span class="n">1</span><span class="where pc">บนคอม</span>โหลดไฟล์ <b>LeonidaSubTV-tizen.zip</b> จาก<a href="https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV-tizen.zip">ลิงก์นี้</a> แล้วแตกไฟล์ไว้<figure class="todo" data-todo="todo-samsung-zip" role="img" aria-label="ยังไม่มีภาพจริง: โฟลเดอร์ LeonidaSubTV-tizen ที่แตกไฟล์แล้ว มี install.bat">ยังไม่มีภาพของขั้นนี้ (โฟลเดอร์ LeonidaSubTV-tizen ที่แตกไฟล์แล้ว มี install.bat)</figure></li>
+    <li><span class="n">2</span><span class="where pc">บนคอม</span>ลงโปรแกรม <b>Tizen Studio</b> ของ Samsung จาก<a href="https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html" target="_blank" rel="noopener">หน้าวิธีติดตั้งของ Samsung</a> (ขนาดราว 630 MB) หน้าสุดท้ายติ๊ก <b>Launch the Package Manager</b><figure class="todo" data-todo="todo-samsung-tizen-install" role="img" aria-label="ยังไม่มีภาพจริง: ตัวติดตั้ง Tizen Studio หน้าสุดท้ายที่ติ๊ก Launch the Package Manager">ยังไม่มีภาพของขั้นนี้ (ตัวติดตั้ง Tizen Studio หน้าสุดท้ายที่ติ๊ก Launch the Package Manager)</figure></li>
+    <li><span class="n">3</span><span class="where pc">บนคอม</span>ใน Package Manager กดแท็บ <b>Extension SDK</b> แล้วกด <span class="ui">install</span> ที่ <b>TV Extensions</b><figure class="shot"><img src="/assets/tv/samsung-ext-tv.png" width="960" height="354" loading="lazy" alt="Tizen Studio Package Manager แท็บ Extension SDK ถูกเลือก และแถว TV Extensions มีปุ่ม install"></figure></li>
+    <li><span class="n">4</span><span class="where pc">บนคอม</span>เลื่อนลงแล้วกด <span class="ui">install</span> ที่ <b>Samsung Certificate Extension</b><figure class="shot"><img src="/assets/tv/samsung-ext-cert.png" width="960" height="389" loading="lazy" alt="รายการใน Extension SDK แถว Samsung Certificate Extension ถูกไฮไลต์ พร้อมปุ่ม install"></figure></li>
+  </ol>
+
+  <h3 class="method phase" id="samsung-dev"><span><span class="of">ส่วนที่ 2/5</span> เปิด Developer mode บนทีวี</span><span class="rg">ขั้น 5–8 · บนทีวี</span></h3>
+  <ol class="steps long" start="5">
+    <li><span class="n">5</span><span class="where tv">บนทีวี</span>เข้าหน้า <b>Apps</b> แล้วกดเลข <b>1 2 3 4 5</b> บนรีโมต จะขึ้นหน้าต่าง <b>Developer mode</b><figure class="todo" data-todo="todo-samsung-devmode-open" role="img" aria-label="ยังไม่มีภาพจริง: หน้า Apps ของทีวี Samsung ที่ขึ้นหน้าต่าง Developer mode หลังกด 1 2 3 4 5">ยังไม่มีภาพของขั้นนี้ (หน้า Apps ของทีวี Samsung ที่ขึ้นหน้าต่าง Developer mode หลังกด 1 2 3 4 5)</figure><ul class="sub"><li>กดเลขแล้วไม่ขึ้น: เปลี่ยนภาษาเมนูทีวีเป็น <b>English</b> ก่อน แล้วกดใหม่</li></ul></li>
+    <li><span class="n">6</span><span class="where tv">บนทีวี</span>เลือก <b>On</b><figure class="todo" data-todo="todo-samsung-devmode-on" role="img" aria-label="ยังไม่มีภาพจริง: หน้าต่าง Developer mode ของทีวี Samsung ที่เลือก On">ยังไม่มีภาพของขั้นนี้ (หน้าต่าง Developer mode ของทีวี Samsung ที่เลือก On)</figure></li>
+    <li><span class="n">7</span><span class="where tv">บนทีวี</span>ใส่ <b>Host PC IP</b> เป็นเลข IP ของคอม แล้วกด OK<figure class="shot"><img src="/assets/tv/samsung-devmode.jpg" width="900" height="661" loading="lazy" alt="ภาพถ่ายจอทีวี Samsung หน้า Developer mode เลือก On และช่อง Host PC IP 192 168 1 146"><figcaption>ภาพถ่ายจากทีวี Samsung Q70B ของผู้ทดสอบ</figcaption></figure><ul class="sub"><li>เลข IP ของคอมอยู่ใต้ QR ในโปรแกรม (เช่น 192.168.1.23)</li></ul></li>
+    <li><span class="n">8</span><span class="where tv">บนทีวี</span>ปิดทีวีแล้วเปิดใหม่ โดย<b>กดปุ่มเปิดปิดบนรีโมตค้างไว้</b>จนทีวีดับ<figure class="todo" data-todo="todo-samsung-restart" role="img" aria-label="ยังไม่มีภาพจริง: ทีวี Samsung กำลังรีสตาร์ตหลังเปิด Developer mode">ยังไม่มีภาพของขั้นนี้ (ทีวี Samsung กำลังรีสตาร์ตหลังเปิด Developer mode)</figure></li>
+  </ol>
+
+  <h3 class="method phase" id="samsung-link"><span><span class="of">ส่วนที่ 3/5</span> ให้คอมรู้จักทีวี</span><span class="rg">ขั้น 9–12 · บนคอม</span></h3>
+  <ol class="steps long" start="9">
+    <li><span class="n">9</span><span class="where pc">บนคอม</span>เปิด Tizen Studio เมนู <b>Tools</b> เลือก <b>Device Manager</b><figure class="shot small"><img src="/assets/tv/samsung-device-manager.png" width="658" height="548" loading="lazy" alt="Tizen Studio เมนู Tools เปิดอยู่ มี Device Manager และ Certificate Manager"></figure></li>
+    <li><span class="n">10</span><span class="where pc">บนคอม</span>กด <b>Remote Device Manager</b><figure class="todo" data-todo="todo-samsung-rdm-open" role="img" aria-label="ยังไม่มีภาพจริง: หน้าต่าง Device Manager ของ Tizen Studio ปุ่ม Remote Device Manager">ยังไม่มีภาพของขั้นนี้ (หน้าต่าง Device Manager ของ Tizen Studio ปุ่ม Remote Device Manager)</figure></li>
+    <li><span class="n">11</span><span class="where pc">บนคอม</span>กด <b>+</b> แล้วในหน้าต่างที่ขึ้นมา ใส่ IP ของทีวี พอร์ต <b>26101</b> แล้วกด <b>Add</b><figure class="todo" data-todo="todo-samsung-rdm-add" role="img" aria-label="ยังไม่มีภาพจริง: หน้าต่าง Add Device ของ Tizen Studio ที่ใส่ IP ทีวีและพอร์ต 26101">ยังไม่มีภาพของขั้นนี้ (หน้าต่าง Add Device ของ Tizen Studio ที่ใส่ IP ทีวีและพอร์ต 26101)</figure></li>
+    <li><span class="n">12</span><span class="where pc">บนคอม</span>เปิดสวิตช์ <b>Connection</b> ของทีวีในรายการ<figure class="todo" data-todo="todo-samsung-remote-device" role="img" aria-label="ยังไม่มีภาพจริง: Remote Device Manager ของ Tizen Studio ที่เพิ่ม IP ทีวีแล้วและสวิตช์ Connection เปิด">ยังไม่มีภาพของขั้นนี้ (Remote Device Manager ของ Tizen Studio ที่เพิ่ม IP ทีวีแล้วและสวิตช์ Connection เปิด)</figure></li>
+  </ol>
+
+  <h3 class="method phase" id="samsung-cert"><span><span class="of">ส่วนที่ 4/5</span> สร้างใบรับรอง Samsung</span><span class="rg">ขั้น 13–19 · บนคอม</span></h3>
+  <ol class="steps long" start="13">
+    <li><span class="n">13</span><span class="where pc">บนคอม</span>เมนู <b>Tools</b> เลือก <b>Certificate Manager</b> กด <b>+</b> แล้วเลือกวงขวา <b>Samsung</b> (ไม่ใช่ Tizen)<figure class="shot small"><img src="/assets/tv/samsung-cert-type.png" width="680" height="441" loading="lazy" alt="หน้าต่าง Certificate Manager ให้เลือกชนิดใบรับรอง วงซ้าย Tizen วงขวา Samsung"></figure><ul class="sub"><li>ไม่มีวง Samsung: ยังไม่ได้ลง Samsung Certificate Extension (ขั้นที่ 4)</li></ul></li>
+    <li><span class="n">14</span><span class="where pc">บนคอม</span>เลือก <b>TV</b> แล้วกด <span class="ui">Next</span><figure class="shot small"><img src="/assets/tv/samsung-cert-tv.png" width="680" height="521" loading="lazy" alt="Create Certificate Profile ขั้น Device Type เลือก TV"></figure></li>
+    <li><span class="n">15</span><span class="where pc">บนคอม</span>ตั้งชื่อโปรไฟล์อะไรก็ได้ แล้วกด <span class="ui">Next</span><figure class="shot small"><img src="/assets/tv/samsung-cert-profile.png" width="468" height="202" loading="lazy" alt="ช่อง Create a new certificate profile ใส่ชื่อโปรไฟล์"></figure></li>
+    <li><span class="n">16</span><span class="where pc">บนคอม</span>เลือก <b>Create a new author certificate</b> แล้วกด <span class="ui">Next</span><figure class="shot small"><img src="/assets/tv/samsung-cert-author.png" width="500" height="239" loading="lazy" alt="ขั้น Author Certificate เลือก Create a new author certificate"></figure></li>
+    <li><span class="n">17</span><span class="where pc">บนคอม</span>กรอกฟอร์ม: ชื่ออะไรก็ได้ในช่อง <b>Author name</b> และรหัสผ่าน (อย่างน้อย 8 ตัว มีตัวเล็ก ตัวใหญ่ และตัวเลข) ในช่อง <b>Password</b> กับ <b>Confirm password</b><figure class="shot small"><img src="/assets/tv/samsung-cert-password.png" width="679" height="521" loading="lazy" alt="ฟอร์ม Author name, Password และ Confirm password ของ Tizen Studio"></figure></li>
+    <li><span class="n">18</span><span class="where pc">บนคอม</span>กด <span class="ui">Next</span><figure class="todo" data-todo="todo-samsung-cert-next" role="img" aria-label="ยังไม่มีภาพจริง: ฟอร์ม Author certificate ที่กรอกครบแล้ว ปุ่ม Next">ยังไม่มีภาพของขั้นนี้ (ฟอร์ม Author certificate ที่กรอกครบแล้ว ปุ่ม Next)</figure></li>
+    <li><span class="n">19</span><span class="where pc">บนคอม</span>ล็อกอินบัญชี Samsung หน้า distributor เลือกสร้างใหม่ ระดับ <b>Public</b> ดูว่ามีรหัส DUID ของทีวีในรายการ แล้วกด <span class="ui">Finish</span><figure class="todo" data-todo="todo-samsung-distributor" role="img" aria-label="ยังไม่มีภาพจริง: หน้า Distributor Certificate ระดับ Public ที่มี DUID ของทีวีในรายการ">ยังไม่มีภาพของขั้นนี้ (หน้า Distributor Certificate ระดับ Public ที่มี DUID ของทีวีในรายการ)</figure></li>
+  </ol>
+
+  <h3 class="method phase" id="samsung-run"><span><span class="of">ส่วนที่ 5/5</span> ลงแอปแล้วเริ่มเล่น</span><span class="rg">ขั้น 20–24 · คอมและทีวี</span></h3>
+  <ol class="steps long" start="20">
+    <li><span class="n">20</span><span class="where pc">บนคอม</span>ในโฟลเดอร์ที่แตกไว้ ดับเบิลคลิก <b>install.bat</b> รอจนหน้าต่างสีดำขึ้นคำว่า <b>Done</b> (ครั้งแรกใช้เวลานาน เป็นเรื่องปกติ)<figure class="todo" data-todo="todo-samsung-installbat" role="img" aria-label="ยังไม่มีภาพจริง: หน้าต่าง install.bat ที่ขึ้นคำว่า Done">ยังไม่มีภาพของขั้นนี้ (หน้าต่าง install.bat ที่ขึ้นคำว่า Done)</figure></li>
+    <li><span class="n">21</span><span class="where tv">บนทีวี</span>เปิดหน้า <b>Apps</b> หาไอคอนตัว <b>L</b> กด <span class="ui">Add to Home</span> ไว้เปิดง่าย แล้วกด OK เพื่อเปิดแอป<figure class="shot"><img src="/assets/tv/samsung-tv-apps.jpg" width="900" height="683" loading="lazy" alt="ภาพถ่ายจอทีวี Samsung หน้า Apps โหมด Develop มีไอคอนตัว L ของ Leonida Sub TH TV และเมนู Add to Home"><figcaption>ภาพถ่ายจากทีวี Samsung Q70B ของผู้ทดสอบ</figcaption></figure></li>
+    <li><span class="n">22</span><span class="where pc">บนคอม</span>ตั้งค่า แท็บ <b>แหล่งภาพ</b> เลือก <b>การ์ดแคปเจอร์ / กล้องโดยตรง</b> แล้วกด <span class="ui">เลือกกรอบซับบนภาพการ์ด</span><figure class="shot small"><img src="/assets/tv/pc-source-device.png" width="492" height="428" loading="lazy" alt="ตั้งค่าแท็บแหล่งภาพในโปรแกรมบนคอม เลือกการ์ดแคปเจอร์ / กล้องโดยตรง และปุ่มเลือกกรอบซับบนภาพการ์ด"><figcaption>ในภาพเป็นเครื่องของทีมงาน จึงขึ้นชื่ออุปกรณ์อื่น ให้เลือกชื่อการ์ดของคุณ</figcaption></figure></li>
+    <li><span class="n">23</span><span class="where tv">บนทีวี</span>ในเมนูของแอป เลือก <span class="ui">ช่องต่อเครื่องเกม</span> ให้ตรงช่อง HDMI ที่เสียบการ์ด แล้วเลือก <span class="ui">ค้นหาคอมที่เปิดโปรแกรม</span> จนขึ้น ✓<figure class="shot"><img src="/assets/tv/samsung-app-menu.jpg" width="900" height="668" loading="lazy" alt="ภาพถ่ายจอทีวี Samsung เมนูของแอป Leonida Sub TH TV มีช่องต่อเครื่องเกม HDMI 1 และบรรทัดใช้เครื่องนี้อยู่ 192.168.1.146"><figcaption>ภาพถ่ายจากทีวี Samsung Q70B ของผู้ทดสอบ</figcaption></figure></li>
+    <li><span class="n">24</span><span class="where tv">บนทีวี</span>เลือก <span class="ui">ปิดเมนู</span> แล้วเล่นอยู่ในแอป ซับไทยขึ้นเหนือซับอังกฤษของเกม<figure class="shot"><img src="/assets/tv/samsung-playing.jpg" width="900" height="653" loading="lazy" alt="ภาพถ่ายจอทีวี Samsung ขณะเล่น มีซับไทยสีขาวอยู่เหนือซับอังกฤษของเกม"><figcaption>ภาพถ่ายจากทีวี Samsung Q70B ของผู้ทดสอบ</figcaption></figure><ul class="sub"><li>ต้องเปิดแอปค้างไว้ตลอดที่เล่น อย่าสลับไปช่อง HDMI เอง · กด OK เพื่อเปิดเมนูอีกครั้ง</li></ul></li>
+  </ol>
+</section>
+
+<section class="topic" id="lg">
+  <h2><span class="no">4</span>ทีวี LG</h2>
+  <p>แอปยังไม่อยู่ในร้านแอปของ LG จึงลงผ่าน Developer Mode ทำครั้งเดียว</p>
+  <div class="brief">
+    <dl>
+      <dt>ใช้เวลา</dt><dd>ราว 20 นาที</dd>
+      <dt>ต้องมี</dt><dd>คอม, บัญชีนักพัฒนา LG (สมัครฟรีในขั้นที่ 2), รีโมตทีวี</dd>
+    </dl>
+    <div class="map">
+      <b>มี 4 ส่วน รวม 11 ขั้น</b>
+      <ol>
+        <li><a href="#lg-pc">เตรียมไฟล์และบัญชีบนคอม<span class="rg">ขั้น 1–2</span></a></li>
+        <li><a href="#lg-dev">เปิด Developer Mode บนทีวี<span class="rg">ขั้น 3–5</span></a></li>
+        <li><a href="#lg-install">ลงแอปจากคอม<span class="rg">ขั้น 6–8</span></a></li>
+        <li><a href="#lg-run">เปิดแอปแล้วเริ่มเล่น<span class="rg">ขั้น 9–11</span></a></li>
+      </ol>
+    </div>
+    <div class="dl-row">
+      <a class="btn btn-dl" href="https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV-lg.ipk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span class="t">โหลดแอป LG<small>LeonidaSubTV-lg.ipk · ใช้ในขั้นที่ 1</small></span></a>
+    </div>
+    <p class="warnline">ลงเสร็จแล้วต้องกด EXTEND ในแอป Developer Mode สัปดาห์ละครั้ง (<a href="#lg-extend">อ่านเหตุผล</a>)</p>
+  </div>
+  <p class="note">วิธีของ LG เอง: <a href="https://webostv.developer.lge.com/develop/getting-started/developer-mode-app" target="_blank" rel="noopener">หน้า Developer Mode App ของ LG</a></p>
+
+  <h3 class="method phase" id="lg-pc"><span><span class="of">ส่วนที่ 1/4</span> เตรียมไฟล์และบัญชีบนคอม</span><span class="rg">ขั้น 1–2 · บนคอม</span></h3>
+  <ol class="steps long">
+    <li><span class="n">1</span><span class="where pc">บนคอม</span>โหลดไฟล์ <b>LeonidaSubTV-lg.ipk</b> จาก<a href="https://github.com/bookbang285/leonida-sub-th-app/releases/download/tv-latest/LeonidaSubTV-lg.ipk">ลิงก์นี้</a><figure class="todo" data-todo="todo-lg-ipk" role="img" aria-label="ยังไม่มีภาพจริง: ไฟล์ .ipk ของแอป LG ในโฟลเดอร์ดาวน์โหลด">ยังไม่มีภาพของขั้นนี้ (ไฟล์ .ipk ของแอป LG ในโฟลเดอร์ดาวน์โหลด)</figure></li>
+    <li><span class="n">2</span><span class="where pc">บนคอม</span>สมัครบัญชีนักพัฒนา LG (ฟรี) ที่ <a href="https://webostv.developer.lge.com/develop/getting-started/developer-mode-app" target="_blank" rel="noopener">webostv.developer.lge.com</a> จำอีเมลและรหัสผ่านไว้<figure class="todo" data-todo="todo-lg-account" role="img" aria-label="ยังไม่มีภาพจริง: หน้าสมัครบัญชีนักพัฒนา LG">ยังไม่มีภาพของขั้นนี้ (หน้าสมัครบัญชีนักพัฒนา LG)</figure></li>
+  </ol>
+
+  <h3 class="method phase" id="lg-dev"><span><span class="of">ส่วนที่ 2/4</span> เปิด Developer Mode บนทีวี</span><span class="rg">ขั้น 3–5 · บนทีวี</span></h3>
+  <ol class="steps long" start="3">
+    <li><span class="n">3</span><span class="where tv">บนทีวี</span>เปิดร้านแอปของทีวี (LG Content Store) ค้นหา <b>Developer Mode</b> ติดตั้ง แล้วล็อกอินด้วยบัญชีจากขั้นที่ 2<figure class="todo" data-todo="todo-lg-devmode-app" role="img" aria-label="ยังไม่มีภาพจริง: แอป Developer Mode ในร้านแอปของทีวี LG">ยังไม่มีภาพของขั้นนี้ (แอป Developer Mode ในร้านแอปของทีวี LG)</figure></li>
+    <li><span class="n">4</span><span class="where tv">บนทีวี</span>เปิดสวิตช์ <b>Dev Mode Status</b> ทีวีจะรีสตาร์ต<figure class="todo" data-todo="todo-lg-devmode-on" role="img" aria-label="ยังไม่มีภาพจริง: แอป Developer Mode ของ LG ที่ Dev Mode Status เป็น ON">ยังไม่มีภาพของขั้นนี้ (แอป Developer Mode ของ LG ที่ Dev Mode Status เป็น ON)</figure></li>
+    <li><span class="n">5</span><span class="where tv">บนทีวี</span>เปิดแอป Developer Mode อีกครั้ง เปิด <b>Key Server</b> แล้วจด <b>Passphrase</b> กับ <b>IP</b> ไว้<figure class="todo" data-todo="todo-lg-keyserver" role="img" aria-label="ยังไม่มีภาพจริง: แอป Developer Mode ของ LG ที่ Key Server เป็น ON พร้อม Passphrase และ IP">ยังไม่มีภาพของขั้นนี้ (แอป Developer Mode ของ LG ที่ Key Server เป็น ON พร้อม Passphrase และ IP)</figure></li>
+  </ol>
+
+  <h3 class="method phase" id="lg-install"><span><span class="of">ส่วนที่ 3/4</span> ลงแอปจากคอม</span><span class="rg">ขั้น 6–8 · บนคอม</span></h3>
+  <ol class="steps long" start="6">
+    <li><span class="n">6</span><span class="where pc">บนคอม</span>โหลดโปรแกรม <b>webOS Dev Manager</b> (ฟรี ของชุมชน webOS) จาก<a href="https://github.com/webosbrew/dev-manager-desktop/releases" target="_blank" rel="noopener">หน้า Releases</a> แล้วเปิด กด <span class="ui">Add Device</span><figure class="todo" data-todo="todo-lg-devmanager" role="img" aria-label="ยังไม่มีภาพจริง: หน้าต่าง webOS Dev Manager กับปุ่ม Add Device">ยังไม่มีภาพของขั้นนี้ (หน้าต่าง webOS Dev Manager กับปุ่ม Add Device)</figure></li>
+    <li><span class="n">7</span><span class="where pc">บนคอม</span>ใส่ IP และ Passphrase จากขั้นที่ 5 แล้วกดเชื่อม<figure class="todo" data-todo="todo-lg-adddevice" role="img" aria-label="ยังไม่มีภาพจริง: ฟอร์มเพิ่มทีวีใน webOS Dev Manager ที่ใส่ IP และ Passphrase">ยังไม่มีภาพของขั้นนี้ (ฟอร์มเพิ่มทีวีใน webOS Dev Manager ที่ใส่ IP และ Passphrase)</figure></li>
+    <li><span class="n">8</span><span class="where pc">บนคอม</span>ไปที่ <b>Apps</b> กด <span class="ui">Install</span> แล้วเลือกไฟล์ .ipk จากขั้นที่ 1<figure class="todo" data-todo="todo-lg-install" role="img" aria-label="ยังไม่มีภาพจริง: หน้า Apps ของ webOS Dev Manager ขณะติดตั้งไฟล์ .ipk">ยังไม่มีภาพของขั้นนี้ (หน้า Apps ของ webOS Dev Manager ขณะติดตั้งไฟล์ .ipk)</figure></li>
+  </ol>
+
+  <h3 class="method phase" id="lg-run"><span><span class="of">ส่วนที่ 4/4</span> เปิดแอปแล้วเริ่มเล่น</span><span class="rg">ขั้น 9–11 · คอมและทีวี</span></h3>
+  <ol class="steps long" start="9">
+    <li><span class="n">9</span><span class="where tv">บนทีวี</span>เปิดแอป Leonida Sub TH TV จากแถบแอป ในเมนูเลือก <span class="ui">ช่องต่อเครื่องเกม</span> ให้ตรงช่อง HDMI ที่เสียบการ์ด<figure class="shot"><img src="/assets/tv/lg-app-menu.png" width="960" height="540" loading="lazy" alt="เมนูของแอป Leonida Sub TH TV บนทีวี LG มีช่องต่อเครื่องเกม HDMI 1 ค้นหาคอม และตัวเลือกหน้าตาซับ"></figure></li>
+    <li><span class="n">10</span><span class="where pc">บนคอม</span>กด <span class="ui">เปิดเว็บซับ + QR</span> ในโปรแกรมบนคอม แล้ว<span class="where tv">บนทีวี</span>ในเมนูของแอปเลือก <span class="ui">ค้นหาคอมที่เปิดโปรแกรม</span><figure class="shot"><img src="/assets/tv/pc-lan-waiting.png" width="752" height="296" loading="lazy" alt="การ์ด มือถือ / ทีวี ในโปรแกรมบนคอม แสดง QR และบรรทัด แอปทีวี: ใส่ IP 192.168.1.23"></figure></li>
+    <li><span class="n">11</span><span class="where tv">บนทีวี</span>เลือก <span class="ui">ปิดเมนู</span> แล้วเล่นอยู่ในแอป (ต้องเปิดแอปค้างไว้ตลอดที่เล่น)<figure class="todo" data-todo="todo-lg-play" role="img" aria-label="ยังไม่มีภาพจริง: ทีวี LG ขณะเล่นในแอป มีซับไทยทับภาพเกม">ยังไม่มีภาพของขั้นนี้ (ทีวี LG ขณะเล่นในแอป มีซับไทยทับภาพเกม)</figure></li>
+  </ol>
+  <div class="tips warn" id="lg-extend">
+    <h3>สำคัญ: กด Extend สัปดาห์ละครั้ง</h3>
+    <ul><li>Developer Mode ของ LG มีวันหมดอายุ เปิดแอป Developer Mode แล้วกด <b>EXTEND</b> เป็นระยะ ถ้าหมดอายุ ทีวีจะถอนแอปของเราออกเอง</li></ul>
+  </div>
+</section>
+
+<section class="topic" id="daily">
+  <h2><span class="no">5</span>ทุกครั้งที่จะเล่น</h2>
+  <ol class="steps">
+    <li><span class="n">1</span><span class="where pc">บนคอม</span>เปิดโปรแกรม Leonida Sub TH ดูว่ามี QR กับเลข IP ขึ้นอยู่ (ไม่มี: กด <span class="ui">เปิดเว็บซับ + QR</span>)</li>
+    <li><span class="n">2</span><span class="where pc">บนคอม</span>ให้โปรแกรมเห็นภาพเกม: เสียบ USB ของการ์ดไว้ หรือเปิด PS Remote Play ค้างไว้</li>
+    <li><span class="n">3</span><span class="where tv">บนทีวี</span><b>Android TV / Google TV</b>: สลับไปช่อง HDMI ของเครื่องเกมได้เลย · <b>Samsung / LG</b>: เปิดแอป รอข้อความสีเขียว แล้วเลือก <span class="ui">ปิดเมนู</span></li>
+  </ol>
+  <p class="note">ซับขึ้นเฉพาะตอนตัวละครพูด ตอนขับรถหรือเดินเฉย ๆ จะไม่มีอะไรขึ้น เป็นเรื่องปกติ</p>
 </section>
 
 <section class="topic" id="fix">
-  <h2><span class="no">9</span>ถ้าใช้ไม่ได้</h2>
+  <h2><span class="no">6</span>เชื่อมแล้วแต่ซับไม่ขึ้น</h2>
+  <p>โปรแกรมบนคอมบอกเหตุผลมาที่ทีวี: ถ้ายังไม่มีซับ บรรทัดซับบนทีวีจะขึ้นข้อความด้านล่างนี้แทน แก้ที่คอมตามข้อความ แล้วซับจะขึ้นเอง (โปรแกรมบนคอมรุ่น 1.8 ขึ้นไป)</p>
+  <figure class="todo" data-todo="todo-tv-status" role="img" aria-label="ยังไม่มีภาพจริง: จอทีวีที่บรรทัดซับขึ้นข้อความเหตุผลจากคอม เช่น คอมยังไม่ได้เลือกหน้าต่างเกม">ยังไม่มีภาพของขั้นนี้ (จอทีวีที่บรรทัดซับขึ้นข้อความเหตุผลจากคอม เช่น คอมยังไม่ได้เลือกหน้าต่างเกม)</figure>
+  <dl class="reasons">
+    <div><dt>คอมยังไม่ได้เลือกหน้าต่างเกม — กด เลือกหน้าต่าง บนคอม</dt><dd>กด <kbd>F2</kbd> บนคอม แล้วเลือกหน้าต่างที่แสดงภาพเกม (<a href="/guide#guide-window">วิธีเลือก</a>)</dd></div>
+    <div><dt>หน้าต่างเกมบนคอมถูกย่อหรือปิดอยู่ — เปิดกลับมา</dt><dd>เปิดหน้าต่างภาพเกมบนคอมกลับมา อย่าย่อหน้าต่าง</dd></div>
+    <div><dt>คอมไม่ได้รับภาพจากการ์ดแคปเจอร์ — เช็คสาย หรือปิด OBS</dt><dd>เช็คสาย USB ของการ์ด และปิด OBS หรือโปรแกรมอื่นที่เปิดการ์ดอยู่</dd></div>
+    <div><dt>ซับปิดอยู่บนคอม</dt><dd>กด <kbd>F1</kbd> บนคอมเพื่อเปิดซับ</dd></div>
+    <div><dt>คอมยังอ่านตัวหนังสือไม่ได้ — กด ติดตั้ง OCR บนคอม</dt><dd>กดปุ่ม <span class="ui">ติดตั้ง OCR ภาษาอังกฤษให้</span> ในหน้าหลักของโปรแกรมบนคอม</dd></div>
+    <div><dt>คอมโหลดคลังคำแปลไม่สำเร็จ — เช็คอินเทอร์เน็ตของคอม แล้วกด ลองใหม่ บนคอม</dt><dd>เช็คว่าคอมต่อเน็ตอยู่ แล้วกดปุ่ม <span class="ui">ลองใหม่</span> ในโปรแกรมบนคอม</dd></div>
+    <div><dt>โปรแกรมบนคอมต้องอัปเดตก่อน ซับจึงจะขึ้น</dt><dd>กด <span class="ui">อัปเดตเลย</span> ในโปรแกรมบนคอม</dd></div>
+    <div><dt>Mac ยังไม่ได้ให้สิทธิ์บันทึกหน้าจอ — เปิดที่ การตั้งค่าระบบ &gt; ความเป็นส่วนตัวและความปลอดภัย &gt; บันทึกหน้าจอ</dt><dd><a href="/mac#perm">เปิดสิทธิ์ Screen Recording</a> ให้แอปบน Mac</dd></div>
+    <div><dt>โปรแกรมบนคอมมีปัญหา — ดูที่หน้าต่างโปรแกรมบนคอม</dt><dd>ดูข้อความในหน้าต่างโปรแกรมบนคอม แล้วปิด-เปิดโปรแกรมใหม่</dd></div>
+  </dl>
   <details>
-    <summary>เปิดแอปได้ แต่สลับไปช่อง HDMI แล้วซับหาย</summary>
-    <div class="more">ทีวีบางรุ่นไม่ยอมให้แอปวาดทับช่อง HDMI หรือปิดแอปเบื้องหลังเพื่อประหยัดพลังงาน ลองปิดโหมดประหยัดพลังงานของแอปนี้ในตั้งค่าของทีวี ถ้ายังไม่ได้ แจ้งยี่ห้อและรุ่นใน Discord</div>
+    <summary>แอปหาคอมไม่เจอ หรือขึ้นว่า "ต่อกับคอมไม่ได้ กำลังลองใหม่"</summary>
+    <div class="more"><ul>
+      <li>ดูว่าโปรแกรมบนคอมเปิดอยู่ และปุ่มเว็บซับเปิดอยู่ (มี QR)</li>
+      <li>กด <span class="ui">ค้นหาคอมอีกครั้ง</span> ในแอป เลข IP ของคอมอาจเปลี่ยนหลังปิดเปิดเราเตอร์ หรือพิมพ์เลข IP ใต้ QR เอง</li>
+      <li>Windows อาจบล็อกการเชื่อมต่อ: ดู<a href="/guide#guide-firewall">แก้ไฟร์วอลล์</a></li>
+      <li>คอมกับทีวีต้องอยู่เราเตอร์เดียวกัน ไม่ใช่ Guest Wi-Fi และปิด VPN บนคอม</li>
+    </ul></div>
   </details>
   <details>
-    <summary>ลงรุ่นสำหรับทีวีรุ่นเก่าไม่ได้ ขึ้นว่า Unsafe app blocked</summary>
-    <div class="more">Google Play Protect บนทีวี Android 14 ขึ้นไปไม่ยอมให้ลงรุ่นนี้ ให้ใช้รุ่นปกติแทน</div>
+    <summary>Android: สลับไปช่อง HDMI แล้วซับหาย</summary>
+    <div class="more">ทีวีบางรุ่นปิดแอปเบื้องหลังเพื่อประหยัดพลังงาน ลองปิดโหมดประหยัดพลังงานของแอปนี้ในตั้งค่าของทีวี ถ้ายังไม่ได้ แจ้งยี่ห้อและรุ่นใน Discord</div>
   </details>
   <details>
-    <summary>ขึ้นว่า "ต่อกับคอมไม่ได้ กำลังลองใหม่"</summary>
-    <div class="more">ตรวจว่าโปรแกรมบนคอมยังเปิดอยู่และปุ่มเว็บซับยังเปิด เลข IP ของคอมอาจเปลี่ยนหลังรีสตาร์ตเราเตอร์ กด <span class="ui">ค้นหาคอมอีกครั้ง</span> ในแอป</div>
+    <summary>Android: หาหน้าเปิดสิทธิ์ไม่เจอ หรือไม่มีชื่อแอปในรายการ</summary>
+    <div class="more">ถอนแอปออก แล้วลง<a href="#which">รุ่นสำหรับทีวีรุ่นเก่า</a> (<code>www.leonidasubth.com/tv2.apk</code>) แทน</div>
+  </details>
+  <details>
+    <summary>Android: ลงรุ่นสำหรับทีวีรุ่นเก่าไม่ได้ ขึ้นว่า Unsafe app blocked</summary>
+    <div class="more">Google Play Protect บนทีวี Android 14 ขึ้นไปไม่ยอมให้ลงรุ่นนี้ ใช้รุ่นปกติ (<code>www.leonidasubth.com/tv.apk</code>) แทน</div>
+  </details>
+  <details>
+    <summary>Samsung / LG: ซับหายเมื่อสลับไปช่อง HDMI</summary>
+    <div class="more">แอป Samsung และ LG แสดงภาพเกมจากช่อง HDMI ในแอปเอง ต้องเล่นอยู่ในแอป ถ้าเผลอออกไปช่อง HDMI ให้เปิดแอปใหม่</div>
+  </details>
+  <details>
+    <summary>Samsung: Certificate Manager มีแต่ Tizen ไม่มี Samsung</summary>
+    <div class="more">ยังไม่ได้ลงส่วนเสริม <b>Samsung Certificate Extension</b> ปิด Tizen Studio เปิด Package Manager แท็บ Extension SDK แล้วกด install (ขั้นที่ 3–4 ของ<a href="#samsung">วิธีลง Samsung</a>)</div>
+  </details>
+  <details>
+    <summary>Samsung: กด 1 2 3 4 5 แล้วไม่เข้า Developer mode</summary>
+    <div class="more">เปลี่ยนภาษาเมนูทีวีเป็น <b>English</b> ก่อน แล้วกดใหม่ในหน้า Apps</div>
+  </details>
+  <details>
+    <summary>LG: แอปหายไปเองหลังลงได้สักพัก</summary>
+    <div class="more">Developer Mode หมดอายุ ทีวีจึงถอนแอปออก ลงใหม่ตาม<a href="#lg">วิธีลง LG</a> แล้วกด <b>EXTEND</b> ในแอป Developer Mode สัปดาห์ละครั้ง</div>
   </details>
   <details>
     <summary>หน้าตาซับไม่ตรงกับบนคอม</summary>
-    <div class="more">โปรแกรมบนคอมส่งหน้าตาซับให้ทีวีตั้งแต่รุ่น 1.7.2 ถ้ายังใช้รุ่นเก่ากว่า แอปจะใช้ค่าที่ตั้งบนทีวีแทน อัปเดตโปรแกรมบนคอม หรือเลือก "ตั้งเองบนทีวี"</div>
+    <div class="more">โปรแกรมบนคอมส่งหน้าตาซับให้ทีวีตั้งแต่รุ่น 1.7.2 อัปเดตโปรแกรมบนคอม หรือเลือก "ตั้งเองบนทีวี"</div>
   </details>
   <details>
     <summary>แอปปลอดภัยไหม ขอสิทธิ์อะไรบ้าง</summary>
     <div class="more">แอปขอสิทธิ์แสดงทับแอปอื่น (เพื่อวาดซับ) การแจ้งเตือน (ระบบบังคับสำหรับแอปที่ทำงานเบื้องหลัง) เริ่มทำงานเมื่อเปิดเครื่อง และอินเทอร์เน็ต ซึ่งใช้ติดต่อกับคอมในเครือข่ายบ้านเท่านั้น แอปไม่ส่งข้อมูลออกนอกบ้าน ไม่มีโฆษณา และไม่มีคลังคำแปลอยู่ในแอป</div>
   </details>
+</section>
+
+<section class="topic" id="models">
+  <h2><span class="no">7</span>ทีวีที่ลองแล้ว</h2>
+  <p>รายชื่อจากเครื่องที่ทีมและผู้ใช้ลองจริง ทีวีที่ไม่อยู่ในรายชื่อคือยังไม่มีใครรายงาน ไม่ได้แปลว่าใช้ไม่ได้</p>
+  <ul class="steps">
+    <li><span class="n">✓</span><b>Panasonic GX655</b> (Android 9) ใช้ได้ด้วยรุ่นสำหรับทีวีรุ่นเก่า ซับทับช่อง HDMI ได้</li>
+    <li><span class="n">✓</span><b>Samsung Q70B (QA55Q70B)</b> (Tizen 6.5) ใช้ได้ด้วยแอป Samsung เห็นภาพเกมจากช่อง HDMI ในแอป และซับไทยขึ้นทับ</li>
+  </ul>
+  <p class="note">ลองแล้วได้หรือไม่ได้ ช่วยแจ้งใน Discord พร้อมบรรทัด "ทีวีเครื่องนี้: …" ที่อยู่ล่างสุดของหน้าจอแอป และบอกว่าใช้แอปตัวไหน</p>
 </section>
 
 <aside class="dc-card" aria-label="ชุมชน Discord">

@@ -97,6 +97,9 @@ export function pagesHandler(route, { edgeCache = false } = {}) {
       get base() { return baseUrl(request); },
       get country() { return (request.cf && request.cf.country) || ""; },  // Cloudflare geo; never the IP
       readJson: (limit) => readJson(request, limit),
+      header: (k) => String(request.headers.get(k) || ""),
+      // /api/admin/[[path]]: the rest of the path ("settings", "audit", ...)
+      subpath: [].concat((context.params && context.params.path) || []).join("/"),
       waitUntil: typeof context.waitUntil === "function" ? (p) => context.waitUntil(p) : undefined,
     }), request.method);
     return edgeCache ? cached(context, run) : run();

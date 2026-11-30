@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สถิติการใช้งานแบบไม่ระบุตัวตน | Leonida Sub TH</title>
+<meta name="description" content="Leonida Sub TH ส่งสถิติอะไรบ้าง ทุกช่องที่ส่ง สิ่งที่ไม่เคยเก็บ และวิธีปิด">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.leonidasubth.com/privacy">
+<link rel="icon" href="/favicon.ico?v=20261121" sizes="any">
+<link rel="icon" href="/assets/favicon.svg?v=20261121" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=20261121">
+<meta name="theme-color" content="#0b1120">
+<link rel="preload" href="/assets/fonts/prompt-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Prompt";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/prompt-400.woff2) format("woff2")}
+@font-face{font-family:"Prompt";font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/prompt-500.woff2) format("woff2")}
+@font-face{font-family:"Prompt";font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/prompt-600.woff2) format("woff2")}
+:root{
+  --bg:#0b1120; --surface:#131c2f; --surface2:#18223a;
+  --ink:#e6ebf3; --muted:#a6b1c2; --dim:#8a96a8;
+  --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.28);
+  --accent:#7fb0ff; --radius:12px; --good:#4ade80; --no:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Prompt",system-ui,sans-serif;line-height:1.7;overflow-x:hidden}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{width:min(900px,100% - 32px);margin-inline:auto}
+.nav{position:sticky;top:0;z-index:40;background:rgba(11,17,32,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand img{height:28px;width:auto;display:block}
+.back{color:var(--muted);text-decoration:none;font-size:15px;white-space:nowrap}
+.back:hover{color:var(--ink)}
+h1{font-size:clamp(26px,4vw,36px);font-weight:600;line-height:1.35;margin-top:44px;text-wrap:balance}
+.lead{color:var(--muted);margin-top:10px;max-width:700px}
+h2{font-size:clamp(20px,3vw,24px);font-weight:600;margin-top:48px}
+h2+p,.intro{color:var(--muted);margin-top:6px;max-width:720px;font-size:15.5px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.card{padding:18px 20px 20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+.card h2{margin-top:0;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card ul{list-style:none;margin-top:8px;display:grid;gap:4px;color:var(--muted);font-size:15px}
+.card li{position:relative;padding-left:22px}
+.card.no{border-color:rgba(248,113,113,.45)}
+.card.no li::before{content:"×";position:absolute;left:3px;color:var(--no);font-weight:600}
+.card.yes li::before{content:"✓";position:absolute;left:2px;color:var(--good);font-weight:600}
+@media (max-width:640px){.cards{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--dim);font-size:13.5px}
+td:first-child{width:38%;color:var(--ink)}
+td:last-child{color:var(--muted)}
+td code{display:block;margin-top:2px;color:var(--dim);font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.tblwrap{border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);padding:8px 16px 12px;margin-top:16px}
+.tblwrap table{margin-top:0}
+.tblwrap tr:last-child td{border-bottom:0}
+@media (max-width:560px){td:first-child{width:auto}td,th{padding:9px 8px}
+  .tblwrap table,.tblwrap tbody,.tblwrap tr,.tblwrap td{display:block;width:100%}
+  .tblwrap thead{display:none}.tblwrap td:first-child{padding-bottom:0;border-bottom:0}}
+.steps{margin-top:14px;padding-left:22px;color:var(--muted);max-width:720px}
+.steps li+li{margin-top:6px}
+.ui{color:var(--ink);font-weight:500;padding:1px 8px;border-radius:4px;background:rgba(127,176,255,.1);border:1px solid rgba(127,176,255,.22)}
+footer{margin-top:72px;padding:28px 0 36px;border-top:1px solid var(--line);color:var(--dim);font-size:13.5px}
+footer a{color:var(--muted)}
+footer .notice{margin-top:6px;font-size:12.5px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Leonida Sub TH หน้าแรก"><img src="/assets/logo.svg?v=20261121" width="1524" height="320" alt="Leonida Sub TH"></a>
+    <a class="back" href="/">← กลับหน้าแรก</a>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+<h1>สถิติการใช้งานแบบไม่ระบุตัวตน</h1>
+<p class="lead">โปรแกรมส่งสรุปการใช้งานเป็นตัวเลขวันละหนึ่งชุด เพื่อให้รู้ว่าคนใช้ฟีเจอร์ไหน ติดขั้นไหนตอนตั้งค่า และซับขึ้นช้าหรือหลุดตรงไหน จะได้แก้ให้ตรงจุด ไม่มีอะไรที่บอกได้ว่าเป็นใคร และปิดได้ทุกเมื่อ</p>
+
+<div class="cards">
+  <section class="card no" aria-labelledby="never-h">
+    <h2 id="never-h">ไม่เคยเก็บและไม่เคยส่ง</h2>
+    <ul>
+      <li>ชื่อหน้าต่าง ชื่อโปรแกรม หรือชื่อไฟล์ที่เปิดอยู่</li>
+      <li>ข้อความบนจอ ซับอังกฤษ ซับไทย หรือภาพหน้าจอ</li>
+      <li>IP — โค้ดของเราไม่บันทึก IP ไว้ที่ไหนเลย (ผู้ให้บริการเซิร์ฟเวอร์อย่าง Cloudflare อาจมี log การเชื่อมต่อตามปกติของเขาเอง)</li>
+      <li>ชื่อเครื่อง ชื่อผู้ใช้ อีเมล บัญชี หรือที่อยู่ไฟล์</li>
+      <li>API key ของ Gemini และเนื้อหาในรายงานปัญหา</li>
+    </ul>
+  </section>
+  <section class="card yes" aria-labelledby="only-h">
+    <h2 id="only-h">ส่งแค่นี้</h2>
+    <ul>
+      <li>รหัสสุ่มของเครื่องนี้ (สร้างตอนเปิดครั้งแรก ไม่ผูกกับตัวคุณ)</li>
+      <li>ตัวเลข: นาที จำนวนครั้ง ค่าเฉลี่ยความเร็ว</li>
+      <li>ตัวเลือกจากรายการตายตัว เช่น ประเภทแหล่งภาพ ระดับภาษา</li>
+      <li>ใช่ / ไม่ใช่ เช่น เคยต่อแอปทีวีวันนี้หรือไม่</li>
+    </ul>
+  </section>
+</div>
+
+<h2 id="when">ส่งเมื่อไร</h2>
+<p>เก็บในเครื่องก่อน (ไฟล์ <code>usage_days.json</code> ข้าง config ของโปรแกรม เก็บไม่เกิน 7 วัน) แล้วส่งไปพร้อมการตรวจอัปเดตครั้งแรกหลังขึ้นวันใหม่ และตอนปิดโปรแกรม ส่งไม่ได้ (ไม่มีเน็ต) ก็เก็บไว้ส่งรอบหน้า ไม่ทำให้โปรแกรมช้าลง</p>
+
+<h2 id="off">ปิดยังไง</h2>
+<ol class="steps">
+  <li>เปิดโปรแกรม กด <span class="ui">ตั้งค่า</span> แล้วไปแท็บ <span class="ui">ทั่วไป</span></li>
+  <li>เอาติ๊กออกจาก <span class="ui">ส่งสถิติการใช้งานแบบไม่ระบุตัวตน (นับจำนวนผู้ใช้)</span> แล้วกดบันทึก</li>
+  <li>ข้อมูลที่ยังไม่ได้ส่งถูกลบทันที และจะไม่เก็บหรือส่งอะไรเพิ่มอีก (โปรแกรมยังตรวจอัปเดตตามปกติ)</li>
+</ol>
+
+<h2 id="fields">ทุกช่องที่ส่ง</h2>
+<p class="intro">นี่คือรายการทั้งหมด ไม่มีช่องอื่นนอกจากนี้ ตัวกลางปฏิเสธข้อมูลที่มีช่องอื่นหรือค่าที่ไม่อยู่ในรายการ (ชื่อในวงเล็บคือชื่อช่องจริง)</p>
+
+<h3 style="margin-top:26px;font-size:17px;font-weight:600">ข้อมูลพื้นฐาน</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>ช่อง</th><th>คืออะไร</th></tr></thead>
+<tbody>
+<tr><td>รหัสสุ่มของเครื่อง<code>i</code></td><td>ตัวอักษรสุ่ม 32 ตัว สร้างครั้งแรกที่เปิดโปรแกรม ใช้นับว่ามีกี่เครื่อง ไม่ผูกกับชื่อ บัญชี หรือฮาร์ดแวร์</td></tr>
+<tr><td>เวอร์ชันโปรแกรม<code>v</code></td><td>เช่น 1.8.0</td></tr>
+<tr><td>ระบบ<code>os</code> <code>os_ver</code></td><td>Windows หรือ Mac และเลขรุ่นหลัก (เช่น Windows 11, macOS 15)</td></tr>
+<tr><td>วันที่<code>day</code></td><td>วันที่ของสรุปชุดนั้น</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:26px;font-size:17px;font-weight:600">1. การใช้งาน</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>ช่อง</th><th>คืออะไร</th></tr></thead>
+<tbody>
+<tr><td>นาทีที่เปิดโปรแกรม / เปิดซับ<code>minutes_open</code> <code>minutes_subs</code></td><td>รวมทั้งวัน "เปิดซับ" = ซับเปิดอยู่และมีแหล่งภาพทำงาน</td></tr>
+<tr><td>จำนวนครั้งที่เปิดโปรแกรม<code>sessions</code></td><td>ตัวเลข</td></tr>
+<tr><td>ช่วงเวลาที่ใช้<code>hours</code> <code>hours_open</code></td><td>นาทีที่เปิดซับ / เปิดโปรแกรม ในแต่ละชั่วโมงของวันนั้น (24 ช่อง ตามเวลาไทย ช่องละไม่เกิน 60) — ใช้ดูว่าคนใช้ช่วงไหนของวันและวันไหนของสัปดาห์ ไม่มีเวลาที่ละเอียดกว่าชั่วโมง</td></tr>
+<tr><td>เกมที่เล่น<code>games</code> <code>lib</code></td><td>รหัสเกม (เช่น gta6) กับนาทีที่เปิดซับในเกมนั้น และเวอร์ชันคลังคำแปลที่ใช้</td></tr>
+<tr><td>ประเภทแหล่งภาพ<code>source</code></td><td>นาทีต่อประเภท: PS Remote Play, Xbox, โปรแกรมดูภาพการ์ดแคปเจอร์, OBS, เบราว์เซอร์, เกมบนคอม, การ์ดแคปเจอร์ตรง, อื่น ๆ — โปรแกรมดูชื่อไฟล์โปรแกรมของหน้าต่างที่เลือกแล้วจัดเป็นประเภทในเครื่อง <b>ชื่อจริงไม่ถูกส่ง</b></td></tr>
+<tr><td>มือถือ / ทีวี<code>lan_clients_max</code> <code>qr_opened</code> <code>tv_app</code></td><td>จำนวนมือถือ/ทีวีที่ดูซับพร้อมกันมากสุด, จำนวนครั้งที่เปิดเว็บซับสำหรับมือถือ (หน้าที่มี QR) หรือเปิด QR หน้าเรื่องย่อ, วันนี้มีแอปทีวีเชื่อมมาดูซับหรือไม่ (ดูจากลักษณะการเชื่อมต่อเท่านั้น ไม่เก็บอะไรของทีวีหรือมือถือ)</td></tr>
+<tr><td>จอซับแยก / ซับบนจอเกม<code>subwin_minutes</code> <code>overlay_minutes</code></td><td>นาทีที่ใช้แต่ละแบบ</td></tr>
+<tr><td>อ่านออกเสียง<code>read_aloud</code></td><td>ปิด / เสียงของเครื่อง / เสียง Gemini</td></tr>
+<tr><td>ระดับภาษา ขนาดตัวอักษร<code>tone</code> <code>font_bucket</code></td><td>ผู้ใหญ่ / กลาง / เด็ก และขนาดเป็นช่วง (เล็ก กลาง ใหญ่ ใหญ่มาก)</td></tr>
+<tr><td>อ่านซับบนพื้นสว่าง<code>bright_boost</code></td><td>เปิดหรือปิด</td></tr>
+<tr><td>แปลทั้งจอ<code>screentrans_presses</code></td><td>จำนวนครั้งที่กด</td></tr>
+<tr><td>ปุ่มลัด<code>hotkey_uses</code></td><td>จำนวนครั้งต่อปุ่ม (เปิด/ปิดซับ, เลือกหน้าต่าง, ขนาดตัวอักษร, จอซับแยก, อ่านออกเสียง, แปลทั้งจอ)</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:26px;font-size:17px;font-weight:600">2. ตอนเริ่มใช้ครั้งแรก</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>ช่อง</th><th>คืออะไร</th></tr></thead>
+<tbody>
+<tr><td>คำตอบหน้าเริ่มต้นใช้งาน<code>firstrun_path</code></td><td>เล่นแบบไหน + ดูซับที่ไหน (เช่น PS Remote Play + ทีวี) หรือกดข้าม ส่งครั้งเดียว</td></tr>
+<tr><td>ขั้นตั้งค่าที่ทำแล้ว<code>checklist_done</code></td><td>เลือกหน้าต่าง / กรอบซับ / เปิดซับ / อ่านเจอข้อความ</td></tr>
+<tr><td>เวลาถึงซับไทยบรรทัดแรก<code>first_sub_at_s</code></td><td>กี่วินาทีจากเปิดโปรแกรมครั้งแรกจนซับไทยขึ้นบรรทัดแรก ส่งครั้งเดียว (เฉพาะเครื่องที่เพิ่งติดตั้ง)</td></tr>
+<tr><td>หากรอบซับอัตโนมัติ<code>autobox</code></td><td>หาเจอกี่ครั้ง ไม่เจอกี่ครั้ง และเวลาที่ใช้ (ค่ากลาง)</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:26px;font-size:17px;font-weight:600">3. คุณภาพ (แยกตามเกม)</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>ช่อง</th><th>คืออะไร</th></tr></thead>
+<tbody>
+<tr><td>บรรทัดซับ<code>quality.lines</code></td><td>จำนวนบรรทัดที่เจอในคลัง / แปลเร็ว / แปลไม่ได้ (นับอย่างเดียว ไม่มีตัวข้อความ)</td></tr>
+<tr><td>ความเร็ว<code>latency_ms</code> <code>tick_ms_p95</code> <code>skipped_pct</code></td><td>เวลาประมวลผลต่อการอ่านหนึ่งครั้ง (จับภาพ + อ่านตัวอักษร + หาในคลังหรือแปล; ค่ากลางและช่วงช้า), เวลาอ่านจอแต่ละรอบ, สัดส่วนรอบที่ข้ามเพราะเครื่องไม่ทัน</td></tr>
+<tr><td>ขนาดจอ จำนวนเธรด CPU<code>screen</code> <code>cpu_threads</code></td><td>เป็นช่วงกว้าง ๆ เช่น 1080p, 1440p, 4K และ 5–8 เธรด</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:26px;font-size:17px;font-weight:600">4. ปัญหา</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>ช่อง</th><th>คืออะไร</th></tr></thead>
+<tbody>
+<tr><td>โปรแกรมมีปัญหา<code>crashes</code></td><td>จำนวนครั้ง (ไม่มีรายละเอียดข้อผิดพลาด)</td></tr>
+<tr><td>ไม่มี OCR<code>ocr_missing</code></td><td>เครื่องนี้ยังไม่มีตัวอ่านข้อความภาษาอังกฤษหรือไม่</td></tr>
+<tr><td>แก้ไฟร์วอลล์<code>firewall_fix</code></td><td>ไม่ได้กด / สำเร็จ / ไม่สำเร็จ / ยกเลิก</td></tr>
+<tr><td>คลังคำแปล / เน็ตมีปัญหา<code>lib_fail</code> <code>net_fail</code></td><td>จำนวนครั้งที่อัปเดตหรือเปิดคลังไม่ได้ และที่ตรวจอัปเดตแล้วต่อเน็ตไม่ได้</td></tr>
+<tr><td>ส่งรายงาน<code>report_sent</code></td><td>จำนวนรายงานที่ส่ง (ไม่มีเนื้อหารายงาน)</td></tr>
+</tbody></table></div>
+
+<h2 id="keep">เก็บนานแค่ไหน</h2>
+<p>ในเครื่องไม่เกิน 7 วัน (ส่งแล้วลบ) · บนเซิร์ฟเวอร์ลบเมื่ออายุเกิน 180 วัน</p>
+
+<h2 id="code">รหัสเครื่อง (ขอปลดล็อก)</h2>
+<p>ตั้งค่า → ทั่วไป มี <b>รหัสเครื่อง</b> ไว้ส่งให้ผู้ดูแลเมื่ออยากขอปลดล็อกฟีเจอร์หรือเกมที่ยังไม่เปิดให้ทุกคน · เป็นรหัสสุ่ม<b>คนละตัวกับรหัสสถิติ</b>ข้างบน (เอาไปโยงกับสถิติการใช้งานไม่ได้) · รหัสนี้ไปกับการตรวจอัปเดต<b>เสมอ</b> (ไม่ขึ้นกับตัวเลือกส่งสถิติ) ใน header ของคำขอ ไม่อยู่ในที่อยู่เว็บ เพื่อให้เซิร์ฟเวอร์ดูว่าเครื่องนี้ปลดล็อกอะไรไว้ — โค้ดของเราใช้ดูอย่างเดียว <b>ไม่บันทึกไว้ที่ไหน</b> · รหัสผูกกับตัวคุณก็ต่อเมื่อคุณส่งให้ผู้ดูแลเอง: ผู้ดูแลเก็บรหัสนั้นพร้อมชื่อเล่นที่ตั้งเอง (เห็นแค่ผู้ดูแล) และถ้าสิทธิ์ "ผูกกับเครื่องแรกที่ใช้" จะเก็บค่าแฮชของกุญแจเครื่องที่ใช้ไว้กับสิทธิ์นั้นด้วย · ขอให้ลบสิทธิ์และชื่อได้ทุกเมื่อ</p>
+
+<h2 id="who">ใครเห็นข้อมูลนี้</h2>
+<p>เฉพาะผู้ดูแลโปรแกรม ดูเป็นยอดรวมของทุกเครื่อง (เช่น ใช้ OBS กี่เปอร์เซ็นต์ ซับขึ้นเฉลี่ยกี่มิลลิวินาที) ไม่ขาย ไม่แชร์ให้ใคร และไม่ใช้โฆษณา โปรแกรมเวอร์ชันก่อน 1.8 ส่งแค่รหัสสุ่ม เวอร์ชันโปรแกรม เวอร์ชันคลัง และระบบ ไปกับการตรวจอัปเดต (ใช้นับจำนวนผู้ใช้ต่อวัน) — ตัวเลือกเดียวกันนี้ปิดได้ทั้งหมด</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="/">Leonida Sub TH</a> · <a href="/guide">คู่มือ</a> · โปรแกรมแฟนเมด ไม่มีส่วนเกี่ยวข้องกับ Rockstar Games หรือ Take-Two</p>
+    <p class="notice">คำแปลไทยทั้งหมดจัดทำโดยทีม Leonida Sub TH ใช้ได้เฉพาะในโปรแกรมนี้ กรุณาอย่านำไปเผยแพร่ต่อ · GTA VI เป็นเครื่องหมายการค้าของ Rockstar Games</p>
+  </div>
+</footer>
+</body>
+</html>

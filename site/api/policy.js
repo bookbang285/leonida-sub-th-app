@@ -1,9 +1,7 @@
-// GET /api/policy -> {"min_app": "X.Y.Z"}: app versions below min_app must update
-// before use (the app fails open when this cannot be reached). The value comes from
-// the env var MIN_APP_VERSION, else DEFAULT_MIN_APP (in ../functions/_lib/gh.js).
-// No GitHub call, no token.
+// GET /api/policy -> {"min_app": "X.Y.Z"} from env MIN_APP_VERSION, else DEFAULT_MIN_APP (1.7.0).
+// No GitHub call, no token, no D1: old apps (<= 1.6.12) get the "update required" card.
 "use strict";
-const core = require("../functions/_lib/gh.js");
+const g = require("./_gh");
 
-module.exports = require("./_gh").vercelHandler("policy");
-module.exports.DEFAULT_MIN_APP = core.DEFAULT_MIN_APP;
+module.exports = g.policy;
+module.exports.DEFAULT_MIN_APP = g.DEFAULT_MIN_APP;

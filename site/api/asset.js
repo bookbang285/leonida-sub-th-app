@@ -1,4 +1,3 @@
-// GET /api/asset?id=N -> 302 to GitHub's short-lived signed download URL, for encrypted library
-// packs (.lsxz) only. The bytes never pass through Vercel. Logic: ../functions/_lib/gh.js
+// /api/asset on Vercel: retired. Only apps <= 1.6.12 reach this host; answer 410 (see _gh.js).
 "use strict";
-module.exports = require("./_gh").vercelHandler("asset");
+module.exports = require("./_gh").gone;
