@@ -764,7 +764,7 @@ const routes = {
     }
     const what = String(c.subpath || "");
     const db = usageDb(c.env);
-    const ghp = (path) => gh(c.env, path);
+    const ghp = (path, opts) => gh(c.env, path, opts);  // opts: e.g. the raw Accept header for games.json
     const need = () => (db ? null : json(503, { message: "no database (USAGE_DB)" }, NS));
     try {
       if (c.method === "GET" && what === "me") return json(200, { email: who.email }, NS);
