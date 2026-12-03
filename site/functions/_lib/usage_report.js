@@ -197,6 +197,12 @@ const FEATURE_SQL = {
 };
 const LATEST_KEYS = { tone: "tone", font: "font_bucket", screen: "screen", cpu: "cpu_threads", os: "os" };
 
+const COMPOUND_MAX = 5;  // D1: terms of one compound SELECT (UNION ALL ...)
+const LAST_CTE = "WITH last AS (SELECT data, ROW_NUMBER() OVER (PARTITION BY id ORDER BY day DESC) AS rn FROM daily WHERE day >= ?1)";
+const LATEST_TERMS = Object.entries(LATEST_KEYS)
+  .map(([k, path]) => `SELECT '${k}' AS k, ${J(path)} AS key, COUNT(*) AS n FROM last WHERE rn = 1 AND ${J(path)} IS NOT NULL GROUP BY 2`)
+  .concat([`SELECT 'os_ver' AS k, ${J("os")} || '-' || ${J("os_ver")} AS key, COUNT(*) AS n FROM last WHERE rn = 1 AND ${J("os_ver")} IS NOT NULL GROUP BY 2`]);
+
 const SQL = {
   totals: `SELECT COUNT(*) AS n, COUNT(DISTINCT id) AS ids, SUM(${J("minutes_subs")}) AS subs,
     SUM(${J("minutes_open")}) AS open, SUM(${J("crashes")}) AS crashes, SUM(${J("lib_fail")}) AS lib_fail,
@@ -211,9 +217,13 @@ const SQL = {
     UNION ALL SELECT 'games', j.key, SUM(j.value) FROM daily, json_each(daily.data, '$.games') j WHERE day >= ?1 GROUP BY j.key
     UNION ALL SELECT 'hotkeys', j.key, SUM(j.value) FROM daily, json_each(daily.data, '$.hotkey_uses') j WHERE day >= ?1 GROUP BY j.key
     UNION ALL SELECT 'firewall', ${J("firewall_fix")}, COUNT(*) FROM daily WHERE day >= ?1 AND ${J("firewall_fix")} IN ('ok', 'fail', 'cancel') GROUP BY 2`,
-  latest: `WITH last AS (SELECT data, ROW_NUMBER() OVER (PARTITION BY id ORDER BY day DESC) AS rn FROM daily WHERE day >= ?1)
-    ${Object.entries(LATEST_KEYS).map(([k, path]) => `SELECT '${k}' AS k, ${J(path)} AS key, COUNT(*) AS n FROM last WHERE rn = 1 AND ${J(path)} IS NOT NULL GROUP BY 2`).join("\n    UNION ALL ")}
-    UNION ALL SELECT 'os_ver', ${J("os")} || '-' || ${J("os_ver")}, COUNT(*) FROM last WHERE rn = 1 AND ${J("os_ver")} IS NOT NULL GROUP BY 2`,
+  // D1 refuses a compound SELECT of more than COMPOUND_MAX terms ("too many terms in compound
+  // SELECT"; plain SQLite allows 500, so only the real database showed it): the six "latest"
+  // terms go out as two statements.
+  latest: `${LAST_CTE}
+    ${LATEST_TERMS.slice(0, 3).join("\n    UNION ALL ")}`,
+  latest2: `${LAST_CTE}
+    ${LATEST_TERMS.slice(3).join("\n    UNION ALL ")}`,
   funnel: `WITH fr AS (SELECT id, MIN(${J("firstrun_path")}) AS path FROM daily WHERE day >= ?1 AND ${J("firstrun_path")} IS NOT NULL GROUP BY id)
     SELECT 'path' AS k, path AS key, COUNT(*) AS n FROM fr GROUP BY path
     UNION ALL SELECT 'step', j.value, COUNT(DISTINCT d.id) FROM daily d JOIN fr ON fr.id = d.id, json_each(d.data, '$.checklist_done') j WHERE d.day >= ?1 GROUP BY j.value
@@ -268,8 +278,9 @@ async function aggregate(db, since, now = Date.now()) {
     const r = await db.prepare(sql).bind(since).all();
     return (r && Array.isArray(r.results)) ? r.results : [];
   };
-  const [[t = {}], perDay, maps, latest, funnelRows, quality, dist, hourRows] = await Promise.all(
-    [SQL.totals, SQL.perDay, SQL.maps, SQL.latest, SQL.funnel, SQL.quality, SQL.qualityDist, SQL.hours].map(q));
+  const [[t = {}], perDay, maps, latest1, latest2, funnelRows, quality, dist, hourRows] = await Promise.all(
+    [SQL.totals, SQL.perDay, SQL.maps, SQL.latest, SQL.latest2, SQL.funnel, SQL.quality, SQL.qualityDist, SQL.hours].map(q));
+  const latest = latest1.concat(latest2);
   const n = num(t.n), ids = num(t.ids);
   const group = (rows, k) => {
     const o = {};
