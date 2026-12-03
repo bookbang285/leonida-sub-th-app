@@ -212,7 +212,11 @@ function render() {
     <div class="tile"><span>เครื่องไม่ซ้ำ ${n} วัน</span><b>${nf(win === "d7" ? d.unique_7d : d.unique_30d)}</b><em>ส่งสรุปรายวัน ${nf(I && I.active_installs)} เครื่อง</em></div>
     <div class="tile"><span>เปิดซับเฉลี่ย / เครื่อง / วัน</span><b>${nf(I && I.avg_minutes_subs, 1)} <small style="font-size:14px;font-weight:400">นาที</small></b><em>เปิดโปรแกรม ${nf(I && I.avg_minutes_open, 1)} นาที</em></div>
     <div class="tile"><span>เวลาซับรวม</span><b>${esc(fmtDuration(subsMinutes))}</b><em>${n} วัน</em></div>
-  </div><div class="grid">`;
+  </div>`;
+  if (!d.insights && d.insights_error) {
+    h += `<p class="empty" role="alert">อ่านสรุปรายวันไม่ได้ (ข้อมูลยังถูกเก็บอยู่ แต่หน้านี้ดึงมาแสดงไม่ได้): ${esc(d.insights_error)}</p>`;
+  }
+  h += `<div class="grid">`;
   h += card("เครื่องที่เปิดโปรแกรมต่อวัน", "Windows + Mac (ตาราง seen)",
     vbars(dau.map((x) => ({ label: shortDay(x.day), value: x.total, tip: `${x.day}: ${nf(x.total)} เครื่อง (Windows ${nf(x.win)} · Mac ${nf(x.mac)})` })), (v) => nf(v)));
   const du = timeUnit(I ? Math.max(0, ...I.days.map((x) => x.minutes_subs)) : 0);

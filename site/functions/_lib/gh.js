@@ -284,16 +284,21 @@ async function usageStats(db, now = Date.now()) {
   const byV = (list) => list.map((r) => ({ v: String(r.v), n: num(r.n) }));
   // 1.8 daily summaries (POST /api/usage-report), aggregated in SQL over 7 and 30 days. On its
   // own: a missing daily table (or any failure there) leaves the seen numbers above working.
+  // insights_error: why they are missing (shown on the stats page: the reader is the owner,
+  // behind the key / Access login). Without it a failing query looked like "no data yet".
   let insights = null;
+  let insightsError = null;
   try {
     const [d7, d30] = await Promise.all([usageReport.aggregate(db, since(7)), usageReport.aggregate(db, since(30))]);
     insights = { d7, d30 };
-  } catch (_) {
+  } catch (e) {
     insights = null;
+    insightsError = String((e && e.message) || e || "error").slice(0, 300);
   }
   return {
     today: usageDay(now),
     insights,
+    insights_error: insightsError,
     dau: days,
     unique_7d: num(u7[0] && u7[0].n),
     unique_30d: num(u30[0] && u30[0].n),

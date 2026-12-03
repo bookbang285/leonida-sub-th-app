@@ -643,15 +643,17 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
   var has3d = false;
   // The 3D scene needs three.js from a CDN: it is loaded only when the reader asks for it
   // (button "ดูภาพ 3 มิติ"); until then the page makes no request to another site and shows the
-  // drawing. TODO(owner): self-host three.min.js under /assets or add its SRI hash
-  // (integrity="sha384-...") -- neither could be done offline here.
+  // drawing. THREE_SRI is the file's hash as cdnjs publishes it (checked against a download,
+  // 2026-12-03): the browser refuses the file if the CDN ever serves something else.
   var THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  var THREE_SRI = "sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==";
   var SETUP3D_URL = "/assets/setup3d.js?v=20261126c";
-  function addScript(src, cross) {
+  function addScript(src, cross, sri) {
     return new Promise(function (ok, bad) {
       var el = document.createElement("script");
       el.src = src;
       if (cross) { el.crossOrigin = "anonymous"; el.referrerPolicy = "no-referrer"; }
+      if (sri) el.integrity = sri;
       el.onload = ok; el.onerror = bad;
       document.body.appendChild(el);
     });
@@ -660,7 +662,7 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
     var b = $("btn3d");
     if (has3d || b.disabled) return;
     b.disabled = true; b.textContent = "กำลังโหลดภาพ 3 มิติ…";
-    (window.THREE ? Promise.resolve() : addScript(THREE_URL, true))
+    (window.THREE ? Promise.resolve() : addScript(THREE_URL, true, THREE_SRI))
       .then(function () { return window.Setup3D ? null : addScript(SETUP3D_URL, false); })
       .then(function () {
         try { has3d = !!(window.Setup3D && window.Setup3D.init($("c3d"), $("tags3d"))); } catch (e) { has3d = false; }
