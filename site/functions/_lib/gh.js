@@ -57,8 +57,10 @@ const CREDITS_MAX = 3;
 const CREDIT_NAME_MAX = 40;
 const CREDIT_URL_MAX = 500;
 function creditLinkOk(url) {
-  if (typeof url !== "string" || !url || url.length > CREDIT_URL_MAX || /[\s\\\u0000-\u001f\u007f]/.test(url)) return false;
-  if (!/^https:\/\//i.test(url)) return false;
+  if (typeof url !== "string" || !url || url.length > CREDIT_URL_MAX || /[\s\\\u0000-\u001f\u007f-\u009f﻿]/.test(url)) return false;
+  // the raw authority: a plain ASCII host of non-empty labels, optionally ":443" (same as the
+  // app: URL() would map fullwidth / percent-encoded hosts that Python leaves alone)
+  if (!/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::443)?(?=[/?#]|$)/i.test(url)) return false;
   let u;
   try { u = new URL(url); } catch (_) { return false; }
   if (u.protocol !== "https:" || u.username || u.password || (u.port !== "" && u.port !== "443")) return false;
