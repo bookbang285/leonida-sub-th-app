@@ -49,6 +49,40 @@ const TITLE_MAX = 60;
 // (same rule as livesub/games.py COVER_RE); anything else drops the cover, not the game
 const SHORT_MAX = 16;  // games.json "short": the title-bar button's name
 const COVER = /^[a-z0-9][a-z0-9-]{0,40}\.(jpg|png)$/;
+// games.json "credits": who translated the game, shown on the shelf card (livesub/games.py keeps
+// the same rules; shared cases in tests/vectors/credit_links.json -- a new host = both files + a case)
+const CREDIT_HOSTS = ["nexusmods.com", "facebook.com", "fb.com", "youtube.com", "youtu.be", "x.com",
+  "twitter.com", "twitch.tv", "tiktok.com", "discord.gg", "discord.com", "github.com", "leonidasubth.com"];
+const CREDITS_MAX = 3;
+const CREDIT_NAME_MAX = 40;
+const CREDIT_URL_MAX = 500;
+function creditLinkOk(url) {
+  if (typeof url !== "string" || !url || url.length > CREDIT_URL_MAX || /[\s\\\u0000-\u001f\u007f]/.test(url)) return false;
+  if (!/^https:\/\//i.test(url)) return false;
+  let u;
+  try { u = new URL(url); } catch (_) { return false; }
+  if (u.protocol !== "https:" || u.username || u.password || (u.port !== "" && u.port !== "443")) return false;
+  // a raw "@" before the path means credentials even when URL() reads them empty ("https://@x")
+  const authority = url.slice(8).split(/[/?#]/)[0];
+  if (authority.includes("@")) return false;
+  const host = u.hostname.toLowerCase();
+  if (!host || host.endsWith(".")) return false;
+  return CREDIT_HOSTS.some((h) => host === h || host.endsWith("." + h));
+}
+function parseCredits(v) {
+  const out = [];
+  if (!Array.isArray(v)) return out;
+  for (const e of v) {
+    if (out.length >= CREDITS_MAX) break;
+    if (!e || typeof e !== "object" || Array.isArray(e) || typeof e.name !== "string") continue;
+    if (/[\u0000-\u001f\u007f]/.test(e.name)) continue;
+    const name = e.name.replace(/^ +| +$/g, "");  // spaces only, as the app's strip(" ")
+    const n = [...name].length;  // code points, as Python len()
+    if (n < 1 || n > CREDIT_NAME_MAX) continue;
+    out.push({ name, url: creditLinkOk(e.url) ? e.url : "" });
+  }
+  return out;
+}
 // text -> the valid entries (only the known keys), or null if unusable. Never throws.
 function parseGamesFile(text) {
   try {
@@ -73,6 +107,8 @@ function parseGamesFile(text) {
       if (Number.isSafeInteger(g.lines) && g.lines >= 0) e.lines = g.lines;
       if (typeof g.short === "string" && g.short.length >= 1 && g.short.length <= SHORT_MAX) e.short = g.short;
       if (g.new === true) e.new = true;  // the shelf's "ใหม่" badge; only a real true
+      const credits = parseCredits(g.credits);
+      if (credits.length) e.credits = credits;
       seen.add(g.id);
       out.push(e);
     }
@@ -1071,4 +1107,5 @@ module.exports = {
   _forgetGames: () => { gamesKept = null; assetIdsKept = null; },
   LIBKEY_MIN_APP, INSERT_LIBKEY, libkeyWrap, ISSUES_PER_DAY, COUNT_ISSUE,
   GAMES_PATH, GAMES_MAX_BYTES, GAMES_MAX, TITLE_MAX, parseGamesFile,
+  CREDIT_HOSTS, creditLinkOk, parseCredits,
 };
