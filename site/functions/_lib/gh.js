@@ -71,6 +71,17 @@ function creditLinkOk(url) {
   if (!host || host.endsWith(".")) return false;
   return CREDIT_HOSTS.some((h) => host === h || host.endsWith("." + h));
 }
+// games.json "band": a game's default subtitle box [x, y, w, h] (fractions of the game picture);
+// the app keeps the same rule (livesub/games.py parse_band; tests/vectors/game_bands.json)
+const BAND_EPS = 1e-9;
+function parseBand(v) {
+  if (!Array.isArray(v) || v.length !== 4) return null;
+  if (!v.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
+  const [x, y, w, h] = v;
+  if (x < 0 || y < 0 || !(w >= 0.05 - BAND_EPS && w <= 1) || !(h >= 0.03 - BAND_EPS && h <= 1)
+      || x + w > 1 + BAND_EPS || y + h > 1 + BAND_EPS) return null;
+  return [x, y, w, h];
+}
 function parseCredits(v) {
   const out = [];
   if (!Array.isArray(v)) return out;
@@ -111,6 +122,8 @@ function parseGamesFile(text) {
       if (g.new === true) e.new = true;  // the shelf's "ใหม่" badge; only a real true
       const credits = parseCredits(g.credits);
       if (credits.length) e.credits = credits;
+      const band = parseBand(g.band);
+      if (band) e.band = band;
       seen.add(g.id);
       out.push(e);
     }
@@ -1109,5 +1122,5 @@ module.exports = {
   _forgetGames: () => { gamesKept = null; assetIdsKept = null; },
   LIBKEY_MIN_APP, INSERT_LIBKEY, libkeyWrap, ISSUES_PER_DAY, COUNT_ISSUE,
   GAMES_PATH, GAMES_MAX_BYTES, GAMES_MAX, TITLE_MAX, parseGamesFile,
-  CREDIT_HOSTS, creditLinkOk, parseCredits,
+  CREDIT_HOSTS, creditLinkOk, parseCredits, parseBand,
 };
