@@ -59,7 +59,7 @@ const demo = (() => {
       { machine_code: "a1b2c3d4e5f60718293a4b5c6d7e8f90", label: "Nong B (สตรีมเมอร์)", features: ["gemini_voice", "early"], games: [], until: "2026-12-31", note: null, updated_at: "2026-11-29T09:00:00Z" },
     ],
     games: [
-      { id: "gta6", title: "GTA VI", lines: 71951, library_version: "20261128.2", override: {} },
+      { id: "gta6", title: "GTA VI", lines: 71951, library_version: "20261128.2", override: {}, aliases: ["จีทีเอ 6", "gta 6"], meta: { aliases: ["จีทีเอ 6", "gta 6"] }, file: { id: "gta6", title: "GTA VI" } },
       { id: "uncharted", title: "Uncharted 4 + The Lost Legacy", lines: 5854, library_version: "20261127.1", override: { new: true } },
       { id: "ff16", title: "Final Fantasy XVI", lines: 6459, library_version: "20261127.3", override: {} },
       { id: "rdr2", title: "Red Dead Redemption 2", lines: 14092, library_version: "20261128.1", override: { hidden: true } },
@@ -71,7 +71,7 @@ const demo = (() => {
     ],
   };
 })();
-const state = { releases: [], stable: {}, roForm: null, grants: [], editing: null, userQuery: "", settings: {}, updated: {}, default_min_app: "1.7.0", versions_7d: [], overview: null, games: [], audit: [] };
+const state = { gameEdit: null, releases: [], stable: {}, roForm: null, grants: [], editing: null, userQuery: "", settings: {}, updated: {}, default_min_app: "1.7.0", versions_7d: [], overview: null, games: [], audit: [] };
 
 const RELOGIN = "เซสชันหมดอายุ — เข้าสู่ระบบใหม่ (โหลดหน้านี้ใหม่)";
 async function api(method, what, body) {
@@ -503,15 +503,30 @@ const pages = {
     const [g] = await Promise.all([api("GET", "games"), loadSettings(), loadGrants()]);
     state.games = g.games || [];
     const ov = state.settings.games_override || {};
-    return `${demoBadge()}<h2>เกม</h2><p class="lead">ซ่อน = ไม่แสดงในหน้าเลือกเกม (คนที่เล่นเกมนั้นอยู่ยังใช้ต่อได้) · ใหม่ = ป้าย "ใหม่"</p>
-      <section class="card"><div class="tblscroll"><table><thead><tr><th>เกม</th><th>คลังล่าสุด</th><th>บรรทัด</th><th>ใครเล่นได้</th><th>ซ่อน</th><th>ใหม่</th></tr></thead><tbody>
+    const ge = state.games.find((x) => x.id === state.gameEdit);
+    const credit = ge && (ge.credits || [])[0] || {};
+    const form = !ge ? "" : `<section class="card"><h2>แก้ชื่อเกม: ${esc(ge.title)}</h2>
+        <p class="lead">มีผลกับแอปมือถือ โปรแกรมคอม และหน้าเลือกเกม ภายใน 5 นาที ไม่ต้องแก้โค้ด · ช่องว่าง = ใช้ค่าจากไฟล์เกม (${esc(ge.file ? ge.file.title : ge.id)})</p>
+        <div class="grid2">
+          <label class="f"><span>ชื่อเกม</span><input type="text" id="mTitle" maxlength="60" value="${esc((ge.meta || {}).title || "")}" placeholder="${esc(ge.file ? ge.file.title : "")}"></label>
+          <label class="f"><span>ชื่อย่อ (ปุ่มบนแถบ ไม่เกิน 16 ตัว)</span><input type="text" id="mShort" maxlength="16" value="${esc((ge.meta || {}).short || "")}" placeholder="${esc(ge.file && ge.file.short || "")}"></label>
+          <label class="f"><span>ชื่อเรียกอื่นที่คนพิมพ์ค้นหา (คั่นด้วย ,)</span><input type="text" id="mAliases" value="${esc((ge.aliases || []).join(", "))}" placeholder="เช่น ff7, ไฟนอลแฟนตาซี 7"></label>
+          <label class="f"><span>ผู้แปล (เว้นว่าง = ทีม WhatSub)</span><input type="text" id="mCredit" maxlength="40" value="${esc(credit.name || "")}"></label>
+          <label class="f"><span>ลิงก์ของผู้แปล (Facebook / YouTube / Nexus …)</span><input type="url" id="mCreditUrl" value="${esc(credit.url || "")}" placeholder="https://"></label>
+        </div>
+        <div class="row"><button type="button" class="btn primary" data-act="gamemetasave" data-game="${esc(ge.id)}">บันทึก</button>
+          <button type="button" class="btn" data-act="gamemetareset" data-game="${esc(ge.id)}">ใช้ค่าจากไฟล์</button>
+          <button type="button" class="btn" data-act="gamemetacancel">ยกเลิก</button></div></section>`;
+    return `${demoBadge()}<h2>เกม</h2><p class="lead">ซ่อน = ไม่แสดงในหน้าเลือกเกม (คนที่เล่นเกมนั้นอยู่ยังใช้ต่อได้) · ใหม่ = ป้าย "ใหม่" · แก้ = ชื่อ ชื่อค้นหา และผู้แปล</p>${form}
+      <section class="card"><div class="tblscroll"><table><thead><tr><th>เกม</th><th>คลังล่าสุด</th><th>บรรทัด</th><th>ใครเล่นได้</th><th>ซ่อน</th><th>ใหม่</th><th></th></tr></thead><tbody>
       ${state.games.map((x) => {
         const o = ov[x.id] || {};
         const hidden = o.hidden === true, isNew = o.new !== undefined ? o.new : x.new === true;
-        return `<tr><td><b>${esc(x.title)}</b><br><code>${esc(x.id)}</code></td><td>${esc(x.library_version || "—")}</td><td>${nf(x.lines)}</td>
+        return `<tr><td><b>${esc(x.title)}</b><br><code>${esc(x.id)}</code>${(x.aliases || []).length ? `<br><small>ค้นด้วย: ${esc(x.aliases.join(", "))}</small>` : ""}${(x.credits || []).length ? `<br><small>แปลโดย ${esc(x.credits.map((c) => c.name).join(", "))}</small>` : ""}</td><td>${esc(x.library_version || "—")}</td><td>${nf(x.lines)}</td>
           <td>${accessSelect("game", x.id, (state.settings.game_defaults || {})[x.id], x.title)}</td>
           <td><button type="button" class="sw" role="switch" aria-checked="${hidden}" aria-label="ซ่อน ${esc(x.title)}" data-act="game" data-game="${esc(x.id)}" data-k="hidden"></button></td>
-          <td><button type="button" class="sw" role="switch" aria-checked="${isNew}" aria-label="ใหม่ ${esc(x.title)}" data-act="game" data-game="${esc(x.id)}" data-k="new"></button></td></tr>`;
+          <td><button type="button" class="sw" role="switch" aria-checked="${isNew}" aria-label="ใหม่ ${esc(x.title)}" data-act="game" data-game="${esc(x.id)}" data-k="new"></button></td>
+          <td><button type="button" class="btn" data-act="gamemetaedit" data-game="${esc(x.id)}">แก้</button></td></tr>`;
       }).join("")}</tbody></table></div></section>`;
   },
 
@@ -630,6 +645,30 @@ document.addEventListener("click", async (ev) => {
     if (k === "hidden" && on) delete ov[g].hidden;
     if (!Object.keys(ov[g]).length) delete ov[g];
     if (await save("games_override", Object.keys(ov).length ? ov : null)) show("games");
+  } else if (act === "gamemetaedit") {
+    state.gameEdit = b.dataset.game;
+    show("games");
+  } else if (act === "gamemetacancel") {
+    state.gameEdit = null;
+    show("games");
+  } else if (act === "gamemetasave" || act === "gamemetareset") {
+    const g = b.dataset.game;
+    const all = JSON.parse(JSON.stringify(state.settings.games_meta || {}));
+    if (act === "gamemetareset") delete all[g];
+    else {
+      const m = {};
+      const t = $("#mTitle").value.trim(), sh = $("#mShort").value.trim();
+      if (t) m.title = t;
+      if (sh) m.short = sh;
+      m.aliases = [...new Set($("#mAliases").value.split(",").map((s) => s.trim()).filter(Boolean))];
+      const cn = $("#mCredit").value.trim(), cu = $("#mCreditUrl").value.trim();
+      if (cn) m.credits = [{ name: cn, url: cu }];
+      else if ((((state.games.find((x) => x.id === g) || {}).file || {}).credits || []).length) m.credits = [];  // the file credits someone: blank clears it
+      if (!m.aliases.length && !(((state.games.find((x) => x.id === g) || {}).file || {}).aliases || []).length) delete m.aliases;
+      all[g] = m;
+      if (!Object.keys(m).length) delete all[g];
+    }
+    if (await save("games_meta", Object.keys(all).length ? all : null, "บันทึกแล้ว — แอปจะเห็นชื่อใหม่ภายใน 5 นาที")) { state.gameEdit = null; show("games"); }
   } else if (act === "grantnew") {
     state.editing = null;
     show("users");

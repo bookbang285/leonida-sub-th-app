@@ -15,7 +15,7 @@ const FLAGS = ["screen_translate", "gemini_voice", "bright_mode", "lan_web", "tv
 const FEATURE_DEFAULTS = { story: "hidden" };
 const ALWAYS_SAID = Object.keys(FEATURE_DEFAULTS);
 const featureDefault = (f) => FEATURE_DEFAULTS[f] || "open";
-const SETTING_KEYS = ["min_app_win", "min_app_mac", "flags", "notice", "games_override", "feature_defaults", "game_defaults", "rollout"];
+const SETTING_KEYS = ["min_app_win", "min_app_mac", "flags", "notice", "games_override", "feature_defaults", "game_defaults", "rollout", "games_meta"];
 // grant items that are not features: "early" = ได้เวอร์ชันใหม่ก่อน (a staged rollout's audience
 // "grants"); it opens nothing else
 const GRANT_EXTRAS = ["early"];
@@ -353,6 +353,8 @@ async function validateSetting(key, value, gh, knownGames = null, opts = {}) {
     }
     return { ok: true, value: Object.keys(out).length ? out : null };
   }
+  // what a game is called and who translated it, edited in the back office (rules: gh.js validGamesMeta)
+  if (key === "games_meta") return opts && opts.validateGamesMeta ? opts.validateGamesMeta(value, knownGames) : bad("games_meta not supported here");
   if (key === "games_override") {
     if (!isObj(value) || Object.keys(value).length > 50) return bad("games_override must be an object");
     const out = {};
