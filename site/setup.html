@@ -580,10 +580,10 @@ footer .dc-link svg{width:16px;height:16px;flex:none}
           "<p>คือช่อง HDMI เบอร์ที่เสียบสายไว้ตอนต้น ซับไทยขึ้นบนมือถือทุกครั้งที่ตัวละครพูด</p>", [], ["d-tv", "d-phone"], ["s-phone", "s-tv"]);
       } else {
         var b = s.brand;
-        st("ลงแอป Leonida Sub TH TV บนทีวี",
+        st("ลงแอป WhatSub TV บนทีวี",
           (b === "android" ? "<p>เปิดแอป <b>Downloader</b> บนทีวี พิมพ์ <b>leonidasubth.com/tv.apk</b> แล้วติดตั้ง จากนั้นอนุญาต <b>แสดงทับแอปอื่น</b></p><p>ถ้าทีวีไม่มีเมนูแสดงทับแอปอื่น ใช้ <b>leonidasubth.com/tv2.apk</b> แทน</p>"
-            : b === "samsung" ? "<p>Samsung ต้องลงผ่านคอมด้วยไฟล์ install.bat ใช้เวลานานพอสมควร ทำตาม<a href=\"/tv#samsung\">วิธีลง Samsung ทีละขั้นพร้อมภาพ</a></p><p>จุดที่ติดกันบ่อย: ถ้ากดเลข 1 2 3 4 5 แล้วไม่เข้า Developer Mode ให้เปลี่ยนภาษาเมนูทีวีเป็น English ก่อน และในโปรแกรมบนคอมต้องลงส่วนเสริม Samsung Certificate Extension ด้วย ไม่งั้นจะไม่มี Samsung ให้เลือกตอนสร้างใบรับรอง</p>"
-            : "<p>LG ต้องเปิด Developer Mode บนทีวีก่อน แล้วลงแอปจากคอม ทำตาม<a href=\"/tv#lg\">วิธีลง LG ทีละขั้น</a> และกด EXTEND ในแอป Developer Mode สัปดาห์ละครั้ง ไม่งั้นแอปจะถูกถอนออก</p>") +
+            : b === "samsung" ? "<p>Samsung ลงผ่านคอม Windows ด้วยโปรแกรม <b>WhatSub TV Installer</b> ราว 10 นาที ทำตาม<a href=\"/tv#samsung-easy\">วิธีลง Samsung ทีละขั้น</a> (Mac มีวิธีลงเองในหน้าเดียวกัน)</p>"
+            : "<p>LG เปิด Developer Mode บนทีวี แล้วลงแอปด้วยโปรแกรม <b>WhatSub TV Installer</b> บนคอม Windows ราว 10 นาที ทำตาม<a href=\"/tv#lg-easy\">วิธีลง LG ทีละขั้น</a> และกด EXTEND ในแอป Developer Mode เป็นระยะ</p>") +
           '<p>ขั้นตอนละเอียดพร้อมรูป: <a href="/tv">หน้าแอปทีวี</a> (มีลิงก์โหลดไฟล์ติดตั้ง Samsung / LG ในหน้านั้น)</p>',
           [], ["d-tv"], ["s-tv-install"]);
         st("เปิดแอปบนทีวี รอข้อความสีเขียวว่าเชื่อมกับคอมแล้ว",
