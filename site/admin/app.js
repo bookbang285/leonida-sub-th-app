@@ -517,15 +517,17 @@ const pages = {
         <div class="row"><button type="button" class="btn primary" data-act="gamemetasave" data-game="${esc(ge.id)}">บันทึก</button>
           <button type="button" class="btn" data-act="gamemetareset" data-game="${esc(ge.id)}">ใช้ค่าจากไฟล์</button>
           <button type="button" class="btn" data-act="gamemetacancel">ยกเลิก</button></div></section>`;
-    return `${demoBadge()}<h2>เกม</h2><p class="lead">ซ่อน = ไม่แสดงในหน้าเลือกเกม (คนที่เล่นเกมนั้นอยู่ยังใช้ต่อได้) · ใหม่ = ป้าย "ใหม่" · แก้ = ชื่อ ชื่อค้นหา และผู้แปล</p>${form}
-      <section class="card"><div class="tblscroll"><table><thead><tr><th>เกม</th><th>คลังล่าสุด</th><th>บรรทัด</th><th>ใครเล่นได้</th><th>ซ่อน</th><th>ใหม่</th><th></th></tr></thead><tbody>
+    return `${demoBadge()}<h2>เกม</h2><p class="lead">ซ่อน = ไม่แสดงในหน้าเลือกเกม (คนที่เล่นเกมนั้นอยู่ยังใช้ต่อได้) · ใหม่ = ป้าย "ใหม่" · มือถือ = มีให้เลือกในแอปมือถือ WhatSub (ภายใน 5 นาที) · แก้ = ชื่อ ชื่อค้นหา และผู้แปล</p>${form}
+      <section class="card"><div class="tblscroll"><table><thead><tr><th>เกม</th><th>คลังล่าสุด</th><th>บรรทัด</th><th>ใครเล่นได้</th><th>ซ่อน</th><th>ใหม่</th><th>มือถือ</th><th></th></tr></thead><tbody>
       ${state.games.map((x) => {
         const o = ov[x.id] || {};
         const hidden = o.hidden === true, isNew = o.new !== undefined ? o.new : x.new === true;
+        const phone = o.phone !== undefined ? o.phone : (x.file || x).phone === true;
         return `<tr><td><b>${esc(x.title)}</b><br><code>${esc(x.id)}</code>${(x.aliases || []).length ? `<br><small>ค้นด้วย: ${esc(x.aliases.join(", "))}</small>` : ""}${(x.credits || []).length ? `<br><small>แปลโดย ${esc(x.credits.map((c) => c.name).join(", "))}</small>` : ""}</td><td>${esc(x.library_version || "—")}</td><td>${nf(x.lines)}</td>
           <td>${accessSelect("game", x.id, (state.settings.game_defaults || {})[x.id], x.title)}</td>
           <td><button type="button" class="sw" role="switch" aria-checked="${hidden}" aria-label="ซ่อน ${esc(x.title)}" data-act="game" data-game="${esc(x.id)}" data-k="hidden"></button></td>
           <td><button type="button" class="sw" role="switch" aria-checked="${isNew}" aria-label="ใหม่ ${esc(x.title)}" data-act="game" data-game="${esc(x.id)}" data-k="new"></button></td>
+          <td><button type="button" class="sw" role="switch" aria-checked="${phone}" aria-label="มือถือ ${esc(x.title)}" data-act="game" data-game="${esc(x.id)}" data-k="phone"></button></td>
           <td><button type="button" class="btn" data-act="gamemetaedit" data-game="${esc(x.id)}">แก้</button></td></tr>`;
       }).join("")}</tbody></table></div></section>`;
   },

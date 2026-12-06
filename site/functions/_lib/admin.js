@@ -360,7 +360,7 @@ async function validateSetting(key, value, gh, knownGames = null, opts = {}) {
     const out = {};
     for (const [g, o] of Object.entries(value)) {
       if (!GAME.test(g) || !isObj(o)) return bad("bad game");
-      for (const [k, v] of Object.entries(o)) if (!["hidden", "new"].includes(k) || typeof v !== "boolean") return bad("hidden / new booleans only");
+      for (const [k, v] of Object.entries(o)) if (!["hidden", "new", "phone"].includes(k) || typeof v !== "boolean") return bad("hidden / new / phone booleans only");
       if (Object.keys(o).length) out[g] = { ...o };
     }
     return { ok: true, value: out };
