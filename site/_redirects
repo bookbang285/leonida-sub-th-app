@@ -23,8 +23,10 @@
 # WhatSub launch (1.9.0, 2026-12): the pages moved to whatsubth.com. Pages only -- /api/*,
 # /admin/*, /tv.apk, /tv2.apk and /stats stay here (apps and TVs still call them).
 # Each page by name (no catch-all, so nothing under /api or /admin can ever match).
-/                https://whatsubth.com/pc          301
-/index.html      https://whatsubth.com/pc          301
+# The home page shows moved.html ("Leonida Sub TH is now WhatSub!", a 200 rewrite, the address
+# stays leonidasubth.com). index.html is the old home, kept for the site tests, never served.
+/                /moved                           200
+/index.html      /moved                           200
 /guide           https://whatsubth.com/pc/guide    301
 /guide.html      https://whatsubth.com/pc/guide    301
 /mac             https://whatsubth.com/pc/mac      301
