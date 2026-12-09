@@ -19,3 +19,21 @@
 # the usage dashboard moved into the back office (behind Cloudflare Access)
 /stats /admin/stats 301
 /stats.html /admin/stats 301
+
+# WhatSub launch (1.9.0, 2026-12): the pages moved to whatsubth.com. Pages only -- /api/*,
+# /admin/*, /tv.apk, /tv2.apk and /stats stay here (apps and TVs still call them).
+# Each page by name (no catch-all, so nothing under /api or /admin can ever match).
+/                https://whatsubth.com/pc          301
+/index.html      https://whatsubth.com/pc          301
+/guide           https://whatsubth.com/pc/guide    301
+/guide.html      https://whatsubth.com/pc/guide    301
+/mac             https://whatsubth.com/pc/mac      301
+/mac.html        https://whatsubth.com/pc/mac      301
+/setup           https://whatsubth.com/pc/setup    301
+/setup.html      https://whatsubth.com/pc/setup    301
+/cards           https://whatsubth.com/pc/cards    301
+/cards.html      https://whatsubth.com/pc/cards    301
+/tv              https://whatsubth.com/tv-guide    301
+/tv.html         https://whatsubth.com/tv-guide    301
+/privacy         https://whatsubth.com/privacy     301
+/privacy.html    https://whatsubth.com/privacy     301
