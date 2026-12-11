@@ -8,7 +8,7 @@
 // not expired, email listed in ADMIN_EMAILS. There is no key-in-URL fallback.
 "use strict";
 
-const FLAGS = ["screen_translate", "gemini_voice", "bright_mode", "lan_web", "tv", "auto_band", "reports", "fast_translate", "story"];
+const FLAGS = ["screen_translate", "gemini_voice", "bright_mode", "lan_web", "tv", "auto_band", "reports", "fast_translate", "story", "ai_translate"];
 // built-in default of a feature nobody saved a default for: "open", except these (1.8.1: the story
 // page "ดูเนื้อเรื่อง" is for granted machines only). The answer always names them, "open" included,
 // so a 1.8.1 app (closed when the policy is silent) can tell a grant from an older server.

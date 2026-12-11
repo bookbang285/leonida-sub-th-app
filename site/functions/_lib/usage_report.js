@@ -233,6 +233,9 @@ const SQL = {
   hours: `SELECT CAST(strftime('%w', day) AS INTEGER) AS w, CAST(j.key AS INTEGER) AS h, SUM(j.value) AS m,
     SUM(CASE WHEN j.value > 0 THEN 1 ELSE 0 END) AS n
     FROM daily, json_each(daily.data, '$.hours') j WHERE day >= ?1 GROUP BY 1, 2`,
+  // per game: how many installs had subtitles on for it (any minute) and its minutes
+  gameUsers: `SELECT j.key AS game, COUNT(DISTINCT daily.id) AS installs, SUM(j.value) AS minutes
+    FROM daily, json_each(daily.data, '$.games') j WHERE day >= ?1 AND j.value > 0 GROUP BY j.key`,
   quality: `SELECT j.key AS game, SUM(json_extract(j.value, '$.lines.hit')) AS hit, SUM(json_extract(j.value, '$.lines.fast')) AS fast,
     SUM(json_extract(j.value, '$.lines.miss')) AS miss, AVG(json_extract(j.value, '$.skipped_pct')) AS skipped
     FROM daily, json_each(daily.data, '$.quality') j WHERE day >= ?1 GROUP BY j.key`,
@@ -278,8 +281,9 @@ async function aggregate(db, since, now = Date.now()) {
     const r = await db.prepare(sql).bind(since).all();
     return (r && Array.isArray(r.results)) ? r.results : [];
   };
-  const [[t = {}], perDay, maps, latest1, latest2, funnelRows, quality, dist, hourRows] = await Promise.all(
-    [SQL.totals, SQL.perDay, SQL.maps, SQL.latest, SQL.latest2, SQL.funnel, SQL.quality, SQL.qualityDist, SQL.hours].map(q));
+  const [[t = {}], perDay, maps, latest1, latest2, funnelRows, quality, dist, hourRows, gameUsers] = await Promise.all(
+    [SQL.totals, SQL.perDay, SQL.maps, SQL.latest, SQL.latest2, SQL.funnel, SQL.quality, SQL.qualityDist, SQL.hours,
+      SQL.gameUsers].map(q));
   const latest = latest1.concat(latest2);
   const n = num(t.n), ids = num(t.ids);
   const group = (rows, k) => {
@@ -318,6 +322,8 @@ async function aggregate(db, since, now = Date.now()) {
     days: perDay.map((r) => ({ day: String(r.day), installs: num(r.installs), minutes_subs: num(r.subs), minutes_open: num(r.open) })),
     sources,
     games: group(maps, "games"),
+    game_usage: gameUsers.map((r) => ({ game: String(r.game), installs: num(r.installs), minutes: num(r.minutes) }))
+      .sort((a, b) => b.installs - a.installs || b.minutes - a.minutes),
     features,
     hotkeys: group(maps, "hotkeys"),
     tone: group(latest, "tone"),

@@ -51,6 +51,8 @@ function demoData() {
     sources: [["ps_remote", 46.2], ["game_pc", 21.5], ["obs", 14.1], ["device", 9.8], ["capture_app", 4.6], ["xbox", 2.1], ["browser", 1.0], ["other", 0.7]]
       .map(([source, share]) => ({ source, share, minutes: Math.round(share * k * 9) })),
     games: { gta6: 52000, uncharted: 7400, ff16: 5100 },
+    game_usage: [{ game: "gta6", installs: Math.round(k * 0.62), minutes: 52000 * (n / 7) }, { game: "bg3", installs: Math.round(k * 0.14), minutes: 9100 * (n / 7) },
+      { game: "uncharted", installs: Math.round(k * 0.09), minutes: 7400 * (n / 7) }, { game: "ff16", installs: Math.round(k * 0.07), minutes: 5100 * (n / 7) }],
     features: { overlay: 88.4, subwin: 21.7, lan_clients: 27.9, qr_opened: 31.2, tv_app: 12.4, read_aloud_system: 8.1,
       read_aloud_gemini: 3.6, bright_boost: 14.9, screentrans: 18.3, hotkeys: 64.0 },
     hotkeys: { toggle: 5100, region: 820, font: 610, subwin: 430, readaloud: 120, screentrans: 960 },
@@ -70,7 +72,10 @@ function demoData() {
     os_ver: { "win-11": Math.round(k * 0.6), "win-10": Math.round(k * 0.28), "mac-15": Math.round(k * 0.09), "mac-14": Math.round(k * 0.03) },
     cpu: { "<=4": Math.round(k * 0.05), "5-8": Math.round(k * 0.31), "9-16": Math.round(k * 0.49), "17+": Math.round(k * 0.15) },
   });
+  const newInstalls = dau.map((x, i) => ({ day: x.day, n: i === 0 ? null : Math.round(x.total * (0.06 + rnd() * 0.08)) }));
+  const newSum = (n) => newInstalls.slice(30 - n).reduce((a, x) => a + (x.n || 0), 0);
   return { today: "2026-11-29", dau, unique_7d: 612, unique_30d: 1480,
+    new_installs: newInstalls, new_7d: newSum(7), new_30d: newSum(30), new_today: newInstalls[29].n, data_start: dau[0].day,
     version_7d: [{ v: "1.8.0", n: 401 }, { v: "1.7.5", n: 188 }, { v: "1.7.4", n: 23 }],
     version_30d: [{ v: "1.7.5", n: 902 }, { v: "1.8.0", n: 455 }, { v: "1.7.4", n: 123 }],
     insights: { d7: agg(7, 612), d30: agg(30, 1480) } };
@@ -211,6 +216,7 @@ function render() {
     <div class="tile"><span>เครื่องที่เปิดวันนี้</span><b>${nf(today)}</b><em>นับจากการตรวจอัปเดต</em></div>
     <div class="tile"><span>เครื่องไม่ซ้ำ ${n} วัน</span><b>${nf(win === "d7" ? d.unique_7d : d.unique_30d)}</b><em>ส่งสรุปรายวัน ${nf(I && I.active_installs)} เครื่อง</em></div>
     <div class="tile"><span>เปิดซับเฉลี่ย / เครื่อง / วัน</span><b>${nf(I && I.avg_minutes_subs, 1)} <small style="font-size:14px;font-weight:400">นาที</small></b><em>เปิดโปรแกรม ${nf(I && I.avg_minutes_open, 1)} นาที</em></div>
+    <div class="tile"><span>เครื่องใหม่ ${n} วัน</span><b>${nf(win === "d7" ? d.new_7d : d.new_30d)}</b><em>วันนี้ ${d.new_today === null || d.new_today === undefined ? "—" : nf(d.new_today)} เครื่อง</em></div>
     <div class="tile"><span>เวลาซับรวม</span><b>${esc(fmtDuration(subsMinutes))}</b><em>${n} วัน</em></div>
   </div>`;
   if (!d.insights && d.insights_error) {
@@ -219,9 +225,22 @@ function render() {
   h += `<div class="grid">`;
   h += card("เครื่องที่เปิดโปรแกรมต่อวัน", "Windows + Mac (ตาราง seen)",
     vbars(dau.map((x) => ({ label: shortDay(x.day), value: x.total, tip: `${x.day}: ${nf(x.total)} เครื่อง (Windows ${nf(x.win)} · Mac ${nf(x.mac)})` })), (v) => nf(v)));
+  const newRows = (d.new_installs || []).slice(-n);
+  h += card("เครื่องใหม่ต่อวัน", "เครื่องที่เปิดโปรแกรมเป็นครั้งแรก (นับจากรหัสสุ่มของเครื่อง: ลง Windows ใหม่ / เปลี่ยนเครื่อง = เครื่องใหม่)",
+    newRows.length ? vbars(newRows.map((x) => {
+      const all = (dau.find((y) => y.day === x.day) || {}).total || 0;
+      return { label: shortDay(x.day), value: x.n || 0, tip: x.n === null ? `${x.day}: ยังนับไม่ได้ (วันแรกที่เริ่มเก็บข้อมูล ทุกเครื่องดูเป็นเครื่องใหม่)` : `${x.day}: ใหม่ ${nf(x.n)} · กลับมาใช้ ${nf(Math.max(0, all - x.n))} เครื่อง` };
+    }), (v) => nf(v), "var(--s4)") : `<p class="empty">ยังไม่มีข้อมูล</p>`);
   const du = timeUnit(I ? Math.max(0, ...I.days.map((x) => x.minutes_subs)) : 0);
   h += card("เวลาที่เปิดซับต่อวัน", `รวมทุกเครื่องที่ส่งสรุป · หน่วย: ${du.name}`,
     I ? vbars(I.days.map((x) => ({ label: shortDay(x.day), value: x.minutes_subs / du.div, tip: `${x.day}: ${fmtDuration(x.minutes_subs)} จาก ${nf(x.installs)} เครื่อง` })), (v) => nf(v), "var(--s2)") : `<p class="empty">ยังไม่มีข้อมูล</p>`);
+  if (I) {
+    const gu = I.game_usage || [];
+    h += card("เกมที่เล่น", `จำนวนเครื่องที่เปิดซับเกมนั้นอย่างน้อย 1 นาทีใน ${n} วัน · เวลารวม และเฉลี่ยต่อเครื่อง`,
+      hbars(gu.map((g) => ({ label: GAME_NAMES[g.game] || g.game, value: g.installs, text: `${nf(g.installs)} เครื่อง`,
+        tip: `${GAME_NAMES[g.game] || g.game}: ${nf(g.installs)} เครื่อง · รวม ${fmtDuration(g.minutes)} · เฉลี่ย ${fmtDuration(g.installs ? g.minutes / g.installs : 0)} / เครื่อง` })))
+      + (gu.length ? `<details class="tbl"><summary>ดูเป็นตาราง (เวลารวม / เฉลี่ยต่อเครื่อง)</summary><div class="tblscroll"><table><thead><tr><th>เกม</th><th>เครื่อง</th><th>เวลารวม</th><th>เฉลี่ย / เครื่อง</th></tr></thead><tbody>${gu.map((g) => `<tr><td>${esc(GAME_NAMES[g.game] || g.game)}</td><td>${nf(g.installs)}</td><td>${esc(fmtDuration(g.minutes))}</td><td>${esc(fmtDuration(g.installs ? g.minutes / g.installs : 0))}</td></tr>`).join("")}</tbody></table></div></details>` : ""));
+  }
   if (I) {
     const peak = peakText(I.week_minutes);
     const hu = timeUnit(Math.max(0, ...(I.hour_minutes || [0])));
