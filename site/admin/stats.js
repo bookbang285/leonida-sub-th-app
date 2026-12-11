@@ -8,7 +8,7 @@ const FEATURE_NAMES = { overlay: "ซับบนจอเกม", subwin: "จ�
   bright_boost: "อ่านซับบนพื้นสว่าง", screentrans: "แปลทั้งจอ", hotkeys: "ปุ่มลัด" };
 const PATH_PLAY = { pc: "เกมบนคอม", rp: "Remote Play", obs: "การ์ด + OBS", device: "การ์ดตรง" };
 const PATH_WATCH = { pc: "จอคอม", tv: "ทีวี", phone: "มือถือ" };
-const GAME_NAMES = { gta6: "GTA VI", uncharted: "Uncharted 4", ff16: "Final Fantasy XVI", rdr2: "Red Dead Redemption 2", ff7r: "Final Fantasy VII Remake", zeldaoot: "Zelda: Ocarina of Time", bg3: "Baldur's Gate 3", gta5: "GTA V", aot3: "Attack on Titan 3", ff7rebirth: "Final Fantasy VII Rebirth", "007fl": "007 First Light" };
+const GAME_NAMES = { gta6: "GTA VI", uncharted: "Uncharted 4", ff16: "Final Fantasy XVI", rdr2: "Red Dead Redemption 2", ff7r: "Final Fantasy VII Remake", zeldaoot: "Zelda: Ocarina of Time", bg3: "Baldur's Gate 3", gta5: "GTA V", aot3: "Attack on Titan 3", ff7rebirth: "Final Fantasy VII Rebirth", "007fl": "007 First Light", dl2: "Dying Light 2" };
 const TONE_NAMES = { adult: "ผู้ใหญ่", mid: "กลาง", kid: "เด็ก" };
 const FONT_NAMES = { s: "เล็ก", m: "กลาง", l: "ใหญ่", xl: "ใหญ่มาก" };
 const FW_NAMES = { ok: "สำเร็จ", fail: "ไม่สำเร็จ", cancel: "ยกเลิก" };
