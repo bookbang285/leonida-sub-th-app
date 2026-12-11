@@ -15,7 +15,7 @@ const FLAG_INFO = {
 // a feature's default when nothing is saved (the server's FEATURE_DEFAULTS): open unless listed
 const FEATURE_DEFAULTS = { story: "hidden" };
 const defaultOf = (kind, id) => (kind === "feature" && FEATURE_DEFAULTS[id]) || "open";
-const GAME_NAMES = { gta6: "GTA VI", uncharted: "Uncharted 4", ff16: "Final Fantasy XVI", rdr2: "Red Dead Redemption 2", ff7r: "Final Fantasy VII Remake", zeldaoot: "Zelda: Ocarina of Time", bg3: "Baldur's Gate 3", gta5: "GTA V", aot3: "Attack on Titan 3", ff7rebirth: "Final Fantasy VII Rebirth" };
+const GAME_NAMES = { gta6: "GTA VI", uncharted: "Uncharted 4", ff16: "Final Fantasy XVI", rdr2: "Red Dead Redemption 2", ff7r: "Final Fantasy VII Remake", zeldaoot: "Zelda: Ocarina of Time", bg3: "Baldur's Gate 3", gta5: "GTA V", aot3: "Attack on Titan 3", ff7rebirth: "Final Fantasy VII Rebirth", "007fl": "007 First Light" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nf = (n) => (n === null || n === undefined || !Number.isFinite(+n) ? "—" : (+n).toLocaleString("th-TH"));

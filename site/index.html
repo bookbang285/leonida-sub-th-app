@@ -231,7 +231,7 @@
   const DOWNLOAD_URL = "https://github.com/bookbang285/leonida-sub-th-app/releases/latest/download/LeonidaSubTH.zip";
   const MAC_DOWNLOAD_URL = "https://github.com/bookbang285/leonida-sub-th-app/releases/download/mac-latest/LeonidaSubTH-mac.zip";
   const RELEASES_URL = "https://github.com/bookbang285/leonida-sub-th-app/releases";
-  const APP_VERSION = "1.9.0 beta";
+  const APP_VERSION = "1.9.1 beta";
 </script>
 <style>
 /* self-hosted fonts (OFL) — Prompt subset: Basic Latin + Thai */
@@ -646,7 +646,7 @@ footer a{color:var(--muted);text-underline-offset:3px}
       <div class="cnt-label">ตั้งแต่ Prologue ถึงฉากจบ · แปลแล้ว</div>
       <div class="cnt-main"><span class="cnt-num" id="cnt-lines" data-to="88487">88,487</span><span class="cnt-unit">ประโยค</span></div>
       <div class="cnt-sub">รวม <span class="cnt-num sm" id="cnt-words" data-to="673591">673,591</span> คำ · เพิ่มขึ้นทุกวันจากรายงานของผู้เล่น</div>
-      <div class="cnt-sub">ดาวน์โหลดแล้วกว่า <span class="cnt-num sm" id="cnt-downloads" data-to="15300">15,300</span> ครั้ง</div>
+      <div class="cnt-sub">ดาวน์โหลดแล้วกว่า <span class="cnt-num sm" id="cnt-downloads" data-to="16600">16,600</span> ครั้ง</div>
     </div>
       <div class="cta rise" style="--d:.22s">
       <a class="btn btn-dl js-dl" href="#download">
@@ -702,10 +702,10 @@ footer a{color:var(--muted);text-underline-offset:3px}
   <div class="wrap new-grid">
     <div class="rv">
       <h2 class="h2">อัปเดตล่าสุด</h2>
-      <p class="ver">What's new · v1.9.0 beta</p>
+      <p class="ver">What's new · v1.9.1 beta</p>
       <p class="lead">อัปเดตได้จากภายในโปรแกรม โดยเปิดแอปแล้วกดปุ่ม “อัปเดตเลย”</p>
     </div>
-    <!-- whatsnew:start --><ul class="news-list rv"><li>Leonida Sub TH เปลี่ยนชื่อเป็น WhatSubTH พร้อมไอคอนใหม่ · ตั้งค่า คลังแปล และคีย์ลัดเดิมอยู่ครบ (OBS ที่จับจอซับแยกไว้ใช้ต่อได้เลย)</li><li>หน้าตาใหม่: หน้าหลักบอกขั้นตอน 1–4 ว่าพร้อมเล่นหรือยัง ขั้นไหนยังไม่เสร็จมีลิงก์แก้ให้ในแถวเดียวกัน</li><li>พอเริ่มซับ เหลือแค่ประโยคล่าสุด หน้าต่างเตี้ยลง · กด “แสดงซับย้อนหลัง” เพื่อดูบรรทัดก่อนหน้า</li><li>เลือกธีม มืด / สว่าง / ตามเครื่อง ได้ที่ ตั้งค่า › ทั่วไป · มีหน้าต่างกว้าง (ปุ่มบนหัวหน้าต่าง) ซับตัวใหญ่ด้านขวา ลากปรับขนาดได้</li><li>ปุ่ม X ถามครั้งแรกว่าจะออกจากโปรแกรม หรือซ่อนไว้ที่ถาด (ซับยังทำงาน) · ติ๊กให้จำได้ เปลี่ยนทีหลังที่ ตั้งค่า › ทั่วไป</li><li>Windows 10: ไม่มีขอบเหลืองรอบหน้าต่างเกมแล้ว</li><li>ทีวี Samsung / LG: กดปุ่มเหลืองบนรีโมตให้แปลทั้งจอขึ้นบนทีวี และปรับตำแหน่งกล่องคำแปลได้จากเมนูแอปทีวี (แอปทีวีอัปเดตจากโปรแกรมบนคอมเอง)</li><li>จอซับแยก: บรรทัดก่อนหน้าขึ้นทันที ไม่เลื่อนกระตุกแล้ว · ตั้งค่ามีผลทันที ไม่ต้องกดบันทึก</li></ul><!-- whatsnew:end -->
+    <!-- whatsnew:start --><ul class="news-list rv"><li>หน้าเลือกเกมใหม่: ปกเกมเป็นตาราง กดที่ปกเพื่อเล่นได้เลย · เรียงเกมได้ (เช่น นักแปลไทยก่อน) · เลือกปกใหญ่หรือปกเล็ก</li><li>เกมที่นักแปลไทยทำ ขึ้นชื่อนักแปลชัด ๆ บนการ์ดเกม กดเปิดเพจของนักแปลได้</li><li>เอาการหากรอบซับอัตโนมัติออก (ปุ่มในหน้าลากกรอบ และสวิตช์ในตั้งค่า) — ตั้งกรอบซับด้วยการลากเองเหมือนเดิม</li><li>หน้าโหลดตอนเปิดโปรแกรมแบบใหม่ และค้างอยู่จนโปรแกรมพร้อมใช้จริง ไม่มีช่วงจอว่างหลังโหลดเสร็จแล้ว</li><li>แปลทั้งจอ (F3) อ่านตัวหนังสือเล็กได้ครบขึ้น เช่น แชทในโทรศัพท์ในเกม ที่เดิมแปลไม่หมดบางกล่อง</li><li>เสียง Gemini เลือกรุ่นได้ (ตั้งค่า › เสียงพากย์): เร็ว = Gemini 3.8 Live · ประหยัด = Flash Lite TTS ถูกกว่าราวครึ่ง เสียงช้ากว่าราว 2 วิ</li><li>Baldur's Gate 3: คำบนหน้าจอเกม เช่น End Turn หรือ Bonus Action ไม่ถูกแปลเร็วปนซับแล้ว และไม่นับเป็นบรรทัดแปลหลุด</li></ul><!-- whatsnew:end -->
   </div>
 </section>
 
