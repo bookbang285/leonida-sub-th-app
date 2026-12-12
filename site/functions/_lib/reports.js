@@ -38,7 +38,7 @@ const LIB_V = String.raw`(\d{8}\.\d{1,6}|\?)`;
 const NUM = String.raw`(0|[1-9]\d{0,2})`;
 const GAME = "([a-z0-9]{1,24})";  // games.GAME_ID_RE
 const OLD_GAME = "gta6";          // reports without a game come from apps that only know GTA VI
-const KNOWN_GAMES = new Set(["gta6", "ff16", "uncharted", "rdr2", "ff7r", "zeldaoot", "bg3", "gta5", "aot3", "ff7rebirth", "007fl", "dl2", "dltb", "zeldabotw", "fefw", "fe3h", "infamousss", "gow3", "witcher3", "none"]);  // a new game: add its id here + create the label
+const KNOWN_GAMES = new Set(["gta6", "ff16", "uncharted", "rdr2", "ff7r", "zeldaoot", "bg3", "gta5", "aot3", "ff7rebirth", "007fl", "dl2", "dltb", "zeldabotw", "fefw", "fe3h", "infamousss", "gow3", "witcher3", "xenobladex", "none"]);  // a new game: add its id here + create the label
 const NO_GAME = "none";           // games.NO_GAME: the no-library mode, may carry a typed name
 // right after the `- แอป:` row; the typed name: 1-60 code points, no newline, no backtick
 const GAME_ROWS = `(?:- เกม: ${GAME}\\n(?:- ชื่อเกม: ([^\\r\\n\`]{1,60})\\n)?)?`;
