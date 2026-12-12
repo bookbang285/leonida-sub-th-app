@@ -12,7 +12,7 @@ const FLAGS = ["screen_translate", "gemini_voice", "bright_mode", "lan_web", "tv
 // built-in default of a feature nobody saved a default for: "open", except these (1.8.1: the story
 // page "ดูเนื้อเรื่อง" is for granted machines only). The answer always names them, "open" included,
 // so a 1.8.1 app (closed when the policy is silent) can tell a grant from an older server.
-const FEATURE_DEFAULTS = { story: "hidden" };
+const FEATURE_DEFAULTS = { story: "hidden", ai_translate: "hidden" };
 const ALWAYS_SAID = Object.keys(FEATURE_DEFAULTS);
 const featureDefault = (f) => FEATURE_DEFAULTS[f] || "open";
 const SETTING_KEYS = ["min_app_win", "min_app_mac", "flags", "notice", "games_override", "feature_defaults", "game_defaults", "rollout", "games_meta"];

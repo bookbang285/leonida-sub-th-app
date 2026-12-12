@@ -10,11 +10,11 @@ const FLAG_INFO = {
   auto_band: ["หากรอบซับอัตโนมัติ", "หากรอบซับเองทั้งตอนตั้งค่าและเบื้องหลัง — ปิดแล้วผู้ใช้ลากกรอบเอง"],
   reports: ["ส่งรายงาน", "ปุ่มรายงานประโยคที่แปลหลุดและแจ้งปัญหา"],
   fast_translate: ["แปลเร็ว (Google)", "แปลประโยคที่ไม่มีในคลัง — ปิดแล้วแสดงเฉพาะบรรทัดที่มีในคลัง"],
-  ai_translate: ["แปลด้วย AI (key ของผู้ใช้)", "โหมดไม่เลือกเกม: เกลาคำแปลด้วย Gemini / Claude ของผู้ใช้ — ปิดแล้วใช้แปลเร็วอย่างเดียว"],
+  ai_translate: ["แปลด้วย AI (key ของผู้ใช้)", "โหมดไม่เลือกเกม: เกลาคำแปลด้วย Gemini / Claude ของผู้ใช้ — ค่าเริ่มต้น ซ่อน: เปิดให้ทุกเครื่องที่ค่าเริ่มต้นของฟีเจอร์ หรือเฉพาะเครื่องในหน้า ผู้ใช้ / สิทธิ์ (แอป 1.9.2 ขึ้นไป); ปิดแล้วใช้แปลเร็วอย่างเดียว"],
   story: ["ดูเนื้อเรื่อง", "ปุ่ม ย้อนดูเนื้อเรื่อง (มือถือ) + หน้าเนื้อเรื่องในวง Wi-Fi — ค่าเริ่มต้น ซ่อน: เปิดให้เฉพาะเครื่องที่ปลดในหน้า ผู้ใช้ / สิทธิ์ (แอป 1.8.1 ขึ้นไป)"],
 };
 // a feature's default when nothing is saved (the server's FEATURE_DEFAULTS): open unless listed
-const FEATURE_DEFAULTS = { story: "hidden" };
+const FEATURE_DEFAULTS = { story: "hidden", ai_translate: "hidden" };
 const defaultOf = (kind, id) => (kind === "feature" && FEATURE_DEFAULTS[id]) || "open";
 const GAME_NAMES = { gta6: "GTA VI", uncharted: "Uncharted 4", ff16: "Final Fantasy XVI", rdr2: "Red Dead Redemption 2", ff7r: "Final Fantasy VII Remake", zeldaoot: "Zelda: Ocarina of Time", bg3: "Baldur's Gate 3", gta5: "GTA V", aot3: "Attack on Titan 3", ff7rebirth: "Final Fantasy VII Rebirth", "007fl": "007 First Light", dl2: "Dying Light 2", dltb: "Dying Light: The Beast" };
 const $ = (s) => document.querySelector(s);
