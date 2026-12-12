@@ -75,7 +75,26 @@ const demo = (() => {
 const state = { gameEdit: null, releases: [], stable: {}, roForm: null, grants: [], editing: null, userQuery: "", settings: {}, updated: {}, default_min_app: "1.7.0", versions_7d: [], overview: null, games: [], audit: [] };
 
 const RELOGIN = "เซสชันหมดอายุ — เข้าสู่ระบบใหม่ (โหลดหน้านี้ใหม่)";
+// GET answers are kept until the owner presses "โหลดใหม่" or saves something: switching pages
+// shows what was already loaded instead of asking the server (and GitHub) again every time
+const getCache = new Map();
+let fetchedAt = null;
+function clearCache() { getCache.clear(); fetchedAt = null; }
 async function api(method, what, body) {
+  if (DEMO) return demoApi(method, what, body);  // demo answers are local: nothing to keep
+  if (method === "GET") {
+    if (!getCache.has(what)) {
+      const p = apiNow(method, what, body);
+      getCache.set(what, p);
+      p.then(() => { if (!fetchedAt) fetchedAt = new Date(); }, () => getCache.delete(what));
+    }
+    return getCache.get(what);
+  }
+  const r = await apiNow(method, what, body);
+  clearCache();  // a write changes what the pages show
+  return r;
+}
+async function apiNow(method, what, body) {
   if (DEMO) return demoApi(method, what, body);
   // writes carry the headers the API requires against CSRF (JSON + X-Admin; same origin)
   const headers = body === undefined ? {} : { "Content-Type": "application/json", "X-Admin": "1" };
@@ -797,20 +816,43 @@ function previewNotice() {
 }
 
 // ---------------------------------------------------------------- routing
+// the page asked for last always wins: an answer that arrives after the owner moved on to another
+// page is dropped (it used to overwrite the new page -- "it jumps back")
+let showSeq = 0;
+let current = "overview";
+function freshText() {
+  const f = $("#fresh");
+  if (f) f.textContent = fetchedAt ? `ข้อมูลเมื่อ ${fetchedAt.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น.` : "";
+}
 async function show(page) {
   if (!pages[page]) page = "overview";
+  const seq = ++showSeq;
+  current = page;
   document.querySelectorAll("nav.tabs a[data-page]").forEach((a) => { if (a.dataset.page === page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const main = $("#main");
+  main.setAttribute("aria-busy", "true");
   try {
-    main.innerHTML = await pages[page]();
+    const html = await pages[page]();
+    if (seq !== showSeq) return;
+    main.innerHTML = html;
     if (page === "notice") previewNotice();
     syncUnavailable();
   } catch (e) {
+    if (seq !== showSeq) return;
     main.innerHTML = `<h2>โหลดไม่ได้</h2><p class="lead err">${esc(e.message)}</p>`;
+  } finally {
+    if (seq === showSeq) { main.removeAttribute("aria-busy"); freshText(); }
   }
 }
+$("#reload").addEventListener("click", async () => {
+  const b = $("#reload");
+  b.setAttribute("aria-busy", "true"); b.disabled = true;
+  clearCache();
+  try { await show(current); } finally { b.removeAttribute("aria-busy"); b.disabled = false; }
+});
 if (DEMO) {
   $("#statsLink").href = "/admin/stats?demo=1";
+  $("#home").href = "/admin/?demo=1";
   document.querySelectorAll("nav.tabs a[data-page]").forEach((a) => { a.href = `?demo=1#${a.dataset.page}`; });
 }
 api("GET", "me").then((m) => { $("#who").textContent = m.email || ""; }).catch(() => {});

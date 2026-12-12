@@ -195,25 +195,69 @@ function heatmap(values, minutes) {
     row.forEach((v, h) => {
       const a = v > 0 ? 0.12 + 0.88 * (v / max) : 0;
       const m = minutes && minutes[d] ? minutes[d][h] : 0;
-      cells += `<span class="hm-c hm-v" style="background:${v > 0 ? `rgba(57,135,229,${a.toFixed(2)})` : "var(--surface2)"}" data-tip="${esc(`${DAY_TH[d]} ${String(h).padStart(2, "0")}:00–${String((h + 1) % 24).padStart(2, "0")}:00 · เฉลี่ย ${nf(v, 1)} เครื่อง · รวม ${nf(m)} นาที`)}"></span>`;
+      cells += `<span class="hm-c hm-v" style="background:${v > 0 ? `rgba(61,74,102,${a.toFixed(2)})` : "var(--surface2)"}" data-tip="${esc(`${DAY_TH[d]} ${String(h).padStart(2, "0")}:00–${String((h + 1) % 24).padStart(2, "0")}:00 · เฉลี่ย ${nf(v, 1)} เครื่อง · รวม ${nf(m)} นาที`)}"></span>`;
     });
   });
   const table = `<details class="tbl"><summary>ดูเป็นตาราง</summary><div class="tblscroll"><table><thead><tr><th></th>${Array.from({ length: 24 }, (_, h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${values.map((row, d) => `<tr><td>${DAY_SHORT[d]}</td>${row.map((v) => `<td>${nf(v, 1)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
   return `<div class="hm-scroll"><div class="hm" role="img" aria-label="จำนวนเครื่องเฉลี่ยต่อชั่วโมงในแต่ละวันของสัปดาห์">${cells}</div></div>
     <div class="hm-key"><span>น้อย</span><i></i><span>มาก (เฉลี่ย ${nf(max, 1)} เครื่อง)</span></div>${table}`;
 }
+// ---- sortable tables: sorted and filtered in the page, never fetched again
+const ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5 9 4.5"/></svg>';
+const tables = {};  // id -> {cols, rows, sort: {key, dir}, q}
+function sortTable(id, cols, rows, { sort = null, search = false } = {}) {
+  const t = tables[id] || { sort: sort || { key: cols[1] ? cols[1].key : cols[0].key, dir: -1 }, q: "" };
+  Object.assign(t, { cols, rows });
+  tables[id] = t;
+  const filter = search ? `<div class="tfilter"><input type="search" data-tsearch="${id}" placeholder="ค้นหา" aria-label="ค้นหาในตาราง" value="${esc(t.q)}"><span data-tcount="${id}"></span></div>` : "";
+  return `${filter}<div class="tblscroll"><table id="${id}"><thead><tr></tr></thead><tbody></tbody></table></div>`;
+}
+function drawTable(id) {
+  const t = tables[id], el = $(`#${id}`);
+  if (!t || !el || !el.tHead) return;  // not in the page (or a test stand-in without tables)
+  el.tHead.rows[0].innerHTML = t.cols.map((c) => `<th class="${c.num ? "n" : ""}"${t.sort.key === c.key ? ` aria-sort="${t.sort.dir < 0 ? "descending" : "ascending"}"` : ""}><button type="button" data-tsort="${id}" data-k="${c.key}">${esc(c.label)}${ARROW}</button></th>`).join("");
+  const q = t.q.trim().toLowerCase();
+  const list = t.rows.filter((r) => !q || String(r[t.cols[0].key]).toLowerCase().includes(q)).sort((a, b) => {
+    const x = a[t.sort.key], y = b[t.sort.key];
+    if (x === null || x === undefined) return 1;
+    if (y === null || y === undefined) return -1;
+    return (typeof x === "string" ? x.localeCompare(y, "th") : x - y) * t.sort.dir;
+  });
+  el.tBodies[0].innerHTML = list.length ? list.map((r) => `<tr>${t.cols.map((c) => `<td class="${c.num ? "n" : ""}">${c.fmt ? c.fmt(r) : `<b>${esc(r[c.key])}</b>`}</td>`).join("")}</tr>`).join("")
+    : `<tr><td colspan="${t.cols.length}">ไม่มีข้อมูล</td></tr>`;
+  const cnt = document.querySelector(`[data-tcount="${id}"]`);
+  if (cnt) cnt.textContent = `${list.length} รายการ`;
+}
+const onDoc = (type, fn) => { if (typeof document.addEventListener === "function") document.addEventListener(type, fn); };
+onDoc("click", (e) => {
+  const b = e.target.closest("button[data-tsort]");
+  if (!b) return;
+  const t = tables[b.dataset.tsort], k = b.dataset.k;
+  const first = t.cols.find((c) => c.key === k);
+  t.sort = { key: k, dir: t.sort.key === k ? -t.sort.dir : (first && first.num ? -1 : 1) };
+  drawTable(b.dataset.tsort);
+});
+onDoc("input", (e) => {
+  const id = e.target.dataset && e.target.dataset.tsearch;
+  if (!id) return;
+  tables[id].q = e.target.value;
+  drawTable(id);
+});
+const pctCell = (v, low = null) => (v === null || v === undefined ? "—" : `<span class="meter"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></span><span class="${low !== null && v < low ? "low" : ""}">${nf(v, 1)}%</span>`);
+
 const card = (title, sub, body, wide = false) => `<section class="card${wide ? " wide" : ""}"><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${body}</section>`;
+let fetchedAt = null;
 
 function render() {
   const d = data, I = (d.insights || {})[win] || null;
   const n = win === "d7" ? 7 : 30;
-  $("#asof").textContent = `ถึงวันที่ ${d.today} · ${n} วันล่าสุด · ไม่ระบุตัวตน`;
+  $("#asof").textContent = `ถึงวันที่ ${d.today} · ${n} วันล่าสุด · ไม่ระบุตัวตน · สลับช่วงเวลาและเรียงตารางไม่ต้องโหลดใหม่`;
   const dau = (d.dau || []).slice(-n);
   const today = dau.length ? dau[dau.length - 1].total : 0;
   const subsMinutes = I ? I.days.reduce((a, x) => a + x.minutes_subs, 0) : 0;
   let h = location.search.includes("demo=1") ? `<span class="demo">ข้อมูลตัวอย่าง (demo)</span>` : "";
   h += `<div class="tiles">
-    <div class="tile"><span>เครื่องที่เปิดวันนี้</span><b>${nf(today)}</b><em>นับจากการตรวจอัปเดต</em></div>
+    <div class="tile"><span>เครื่องที่เปิดวันนี้</span><b>${nf(today)}</b><em>${dau.length > 1 ? `${today - dau[dau.length - 2].total >= 0 ? "+" : ""}${nf(today - dau[dau.length - 2].total)} จากเมื่อวาน` : "นับจากการตรวจอัปเดต"}</em></div>
     <div class="tile"><span>เครื่องไม่ซ้ำ ${n} วัน</span><b>${nf(win === "d7" ? d.unique_7d : d.unique_30d)}</b><em>ส่งสรุปรายวัน ${nf(I && I.active_installs)} เครื่อง</em></div>
     <div class="tile"><span>เปิดซับเฉลี่ย / เครื่อง / วัน</span><b>${nf(I && I.avg_minutes_subs, 1)} <small style="font-size:14px;font-weight:400">นาที</small></b><em>เปิดโปรแกรม ${nf(I && I.avg_minutes_open, 1)} นาที</em></div>
     <div class="tile"><span>เครื่องใหม่ ${n} วัน</span><b>${nf(win === "d7" ? d.new_7d : d.new_30d)}</b><em>วันนี้ ${d.new_today === null || d.new_today === undefined ? "—" : nf(d.new_today)} เครื่อง</em></div>
@@ -222,7 +266,7 @@ function render() {
   if (!d.insights && d.insights_error) {
     h += `<p class="empty" role="alert">อ่านสรุปรายวันไม่ได้ (ข้อมูลยังถูกเก็บอยู่ แต่หน้านี้ดึงมาแสดงไม่ได้): ${esc(d.insights_error)}</p>`;
   }
-  h += `<div class="grid">`;
+  h += `<div class="sgrid">`;
   h += card("เครื่องที่เปิดโปรแกรมต่อวัน", "Windows + Mac (ตาราง seen)",
     vbars(dau.map((x) => ({ label: shortDay(x.day), value: x.total, tip: `${x.day}: ${nf(x.total)} เครื่อง (Windows ${nf(x.win)} · Mac ${nf(x.mac)})` })), (v) => nf(v)));
   const newRows = (d.new_installs || []).slice(-n);
@@ -235,11 +279,27 @@ function render() {
   h += card("เวลาที่เปิดซับต่อวัน", `รวมทุกเครื่องที่ส่งสรุป · หน่วย: ${du.name}`,
     I ? vbars(I.days.map((x) => ({ label: shortDay(x.day), value: x.minutes_subs / du.div, tip: `${x.day}: ${fmtDuration(x.minutes_subs)} จาก ${nf(x.installs)} เครื่อง` })), (v) => nf(v), "var(--s2)") : `<p class="empty">ยังไม่มีข้อมูล</p>`);
   if (I) {
-    const gu = I.game_usage || [];
-    h += card("เกมที่เล่น", `จำนวนเครื่องที่เปิดซับเกมนั้นอย่างน้อย 1 นาทีใน ${n} วัน · เวลารวม และเฉลี่ยต่อเครื่อง`,
-      hbars(gu.map((g) => ({ label: GAME_NAMES[g.game] || g.game, value: g.installs, text: `${nf(g.installs)} เครื่อง`,
-        tip: `${GAME_NAMES[g.game] || g.game}: ${nf(g.installs)} เครื่อง · รวม ${fmtDuration(g.minutes)} · เฉลี่ย ${fmtDuration(g.installs ? g.minutes / g.installs : 0)} / เครื่อง` })))
-      + (gu.length ? `<details class="tbl"><summary>ดูเป็นตาราง (เวลารวม / เฉลี่ยต่อเครื่อง)</summary><div class="tblscroll"><table><thead><tr><th>เกม</th><th>เครื่อง</th><th>เวลารวม</th><th>เฉลี่ย / เครื่อง</th></tr></thead><tbody>${gu.map((g) => `<tr><td>${esc(GAME_NAMES[g.game] || g.game)}</td><td>${nf(g.installs)}</td><td>${esc(fmtDuration(g.minutes))}</td><td>${esc(fmtDuration(g.installs ? g.minutes / g.installs : 0))}</td></tr>`).join("")}</tbody></table></div></details>` : ""));
+    const q = new Map((I.quality || []).map((g) => [g.game, g]));
+    const ids = [...new Set([...(I.game_usage || []).map((g) => g.game), ...q.keys()])];
+    const rows = ids.map((id) => {
+      const u = (I.game_usage || []).find((g) => g.game === id) || {}, k = q.get(id) || {};
+      return { name: GAME_NAMES[id] || id, installs: u.installs ?? null, minutes: u.minutes ?? null,
+        avg: u.installs ? u.minutes / u.installs : null, hit: k.hit_pct ?? null, fast: k.fast_pct ?? null, miss: k.miss_pct ?? null,
+        p50: k.latency_p50 ?? null, p90: k.latency_p90 ?? null, lines: k.lines ?? null };
+    });
+    const dash = (v, f) => (v === null || v === undefined ? "—" : f(v));
+    h += card("ต่อเกม", `${n} วัน · กดหัวคอลัมน์เพื่อเรียง (เรียงในหน้านี้ ไม่โหลดใหม่) · สีส้ม = เจอในคลังน้อยกว่า 70% ควรแปลเพิ่ม`,
+      sortTable("tGames", [
+        { key: "name", label: "เกม" },
+        { key: "installs", label: "เครื่อง", num: 1, fmt: (r) => dash(r.installs, nf) },
+        { key: "minutes", label: "เวลารวม", num: 1, fmt: (r) => dash(r.minutes, fmtDuration) },
+        { key: "avg", label: "เฉลี่ย / เครื่อง", num: 1, fmt: (r) => dash(r.avg, fmtDuration) },
+        { key: "hit", label: "เจอในคลัง", num: 1, fmt: (r) => pctCell(r.hit, 70) },
+        { key: "fast", label: "แปลเร็ว", num: 1, fmt: (r) => dash(r.fast, (v) => `${nf(v, 1)}%`) },
+        { key: "miss", label: "แปลไม่ได้", num: 1, fmt: (r) => dash(r.miss, (v) => `${nf(v, 1)}%`) },
+        { key: "p50", label: "หน่วง p50", num: 1, fmt: (r) => dash(r.p50, (v) => `${nf(v)} ms`) },
+        { key: "p90", label: "หน่วง p90", num: 1, fmt: (r) => dash(r.p90, (v) => `${nf(v)} ms`) },
+      ], rows, { sort: { key: "installs", dir: -1 }, search: true }), true);
   }
   if (I) {
     const peak = peakText(I.week_minutes);
@@ -255,12 +315,6 @@ function render() {
     h += card("ขั้นเริ่มต้น (เครื่องใหม่)", `ซับไทยบรรทัดแรกใช้เวลา (ค่ากลาง) ${f.first_sub_median_s === null ? "—" : `${nf(f.first_sub_median_s / 60, 1)} นาที`} · หากรอบอัตโนมัติสำเร็จ ${nf(I.autobox.ok_pct, 1)}% (${nf(I.autobox.median_s)} วิ)`,
       hbars(fr.map(([k, label]) => ({ label, value: f[k], keep: true, text: `${nf(f[k])} · ${nf((f[k] * 100) / st)}%` })), { max: st, color: "var(--s1)" })
       + `<p class="sub" style="margin-top:14px">เส้นทางที่เลือก</p>` + hbars(Object.entries(f.paths).sort((a, b) => b[1] - a[1]).map(([p, c]) => ({ label: pathName(p), value: c, text: nf(c) })), { color: "var(--s4)" }), true);
-    const q = I.quality;
-    h += card("คุณภาพต่อเกม", "บรรทัดจากคลัง / แปลเร็ว / แปลไม่ได้ และเวลาประมวลผลต่อการอ่านหนึ่งครั้ง (ms)",
-      (q.length ? q.map((g) => `<div style="margin-top:12px" data-tip="${esc(`${GAME_NAMES[g.game] || g.game}: คลัง ${nf(g.hit_pct, 1)}% · แปลเร็ว ${nf(g.fast_pct, 1)}% · ไม่ได้ ${nf(g.miss_pct, 1)}%`)}"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(GAME_NAMES[g.game] || g.game)}</span><span style="color:var(--muted)">${nf(g.lines)} บรรทัด</span></div><div class="stack" style="margin-top:4px"><i style="width:${g.hit_pct}%;background:var(--s1)"></i><i style="width:${g.fast_pct}%;background:var(--s2)"></i><i style="width:${g.miss_pct}%;background:var(--s3)"></i></div></div>`).join("")
-        + `<div class="legend"><span><i style="background:var(--s1)"></i>จากคลัง</span><span><i style="background:var(--s2)"></i>แปลเร็ว</span><span><i style="background:var(--s3)"></i>แปลไม่ได้</span></div>`
-        + `<div class="tblscroll"><table><thead><tr><th>เกม</th><th>คลัง</th><th>แปลเร็ว</th><th>ไม่ได้</th><th>p50 ms</th><th>p90 ms</th><th>รอบอ่าน p95</th><th>ข้ามรอบ</th></tr></thead><tbody>${q.map((g) => `<tr><td>${esc(GAME_NAMES[g.game] || g.game)}</td><td>${nf(g.hit_pct, 1)}%</td><td>${nf(g.fast_pct, 1)}%</td><td>${nf(g.miss_pct, 1)}%</td><td>${nf(g.latency_p50)}</td><td>${nf(g.latency_p90)}</td><td>${nf(g.tick_ms_p95)}</td><td>${nf(g.skipped_pct, 1)}%</td></tr>`).join("")}</tbody></table></div>`
-        : `<p class="empty">ยังไม่มีข้อมูล</p>`), true);
     const p = I.problems;
     const fw = Object.entries(p.firewall_fix || {}).map(([k, v]) => `${FW_NAMES[k] || k} ${nf(v)}`).join(" · ") || "—";
     h += card("ปัญหา", `ต่อ 100 เครื่อง-วัน · แก้ไฟร์วอลล์: ${fw}`, `<div class="kv">
@@ -276,11 +330,18 @@ function render() {
     h += card("CPU", "จำนวนเธรด", hbars(bucketRows(I.cpu, { "<=4": "≤4 เธรด", "5-8": "5–8 เธรด", "9-16": "9–16 เธรด", "17+": "17+ เธรด" }, ["<=4", "5-8", "9-16", "17+"])));
   }
   const vers = (win === "d7" ? d.version_7d : d.version_30d) || [];
-  h += card("เวอร์ชันโปรแกรม", "เครื่องไม่ซ้ำ", hbars(vers.map((v) => ({ label: `v${v.v}`, value: v.n, text: nf(v.n) }))));
+  const vt = vers.reduce((a, v) => a + v.n, 0) || 1;
+  h += card("เวอร์ชันโปรแกรม", "เครื่องไม่ซ้ำ", sortTable("tVers", [
+    { key: "v", label: "เวอร์ชัน" },
+    { key: "n", label: "เครื่อง", num: 1, fmt: (r) => nf(r.n) },
+    { key: "pct", label: "สัดส่วน", num: 1, fmt: (r) => pctCell(r.pct) },
+  ], vers.map((v) => ({ v: `v${v.v}`, n: v.n, pct: (v.n * 100) / vt })), { sort: { key: "n", dir: -1 } }));
   h += `</div>`;
   const dash = $("#dash");
   dash.innerHTML = h;
   dash.hidden = false;
+  Object.keys(tables).forEach(drawTable);
+  if ($("#fresh")) $("#fresh").textContent = fetchedAt ? `ข้อมูลเมื่อ ${fetchedAt.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} น.` : "";
 }
 
 function setWin(w) {
@@ -305,6 +366,7 @@ async function load(key) {
     if (r.status === 404) { setKey(""); showLogin("กุญแจไม่ถูกต้อง"); return; }
     if (!r.ok) { showLogin(`โหลดไม่ได้ (HTTP ${r.status})`); return; }
     data = await r.json();
+    fetchedAt = new Date();
     $("#login").hidden = true;
     $("#logout").hidden = false;
     render();
@@ -328,6 +390,7 @@ async function loadAdmin() {
     const r = await fetch("/api/admin/usage", { cache: "no-store", credentials: "same-origin" });
     if (!r.ok) return false;
     data = await r.json();
+    fetchedAt = new Date();
     $("#login").hidden = true;
     render();
     return true;
@@ -335,9 +398,21 @@ async function loadAdmin() {
     return false;
   }
 }
+// the one fetch of this page happens here and on "โหลดใหม่" only
+const reloadBtn = $("#reload");
+if (reloadBtn && reloadBtn.addEventListener) reloadBtn.addEventListener("click", async () => {
+  const b = $("#reload");
+  b.setAttribute("aria-busy", "true"); b.disabled = true;
+  try {
+    if (new URLSearchParams(location.search).get("demo") === "1") { data = demoData(); fetchedAt = new Date(); render(); }
+    else if (!(await loadAdmin()) && getKey()) await load(getKey());
+  } finally { b.removeAttribute("aria-busy"); b.disabled = false; }
+});
 if (new URLSearchParams(location.search).get("demo") === "1") {
   data = demoData();
-  $("#back").href = "/admin/?demo=1";
+  fetchedAt = new Date();
+  document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.id !== "statsLink") a.href = a.getAttribute("href").replace("/admin/", "/admin/?demo=1"); });
+  $("#home").href = "/admin/?demo=1";
   render();
 } else {
   loadAdmin().then((ok) => {
