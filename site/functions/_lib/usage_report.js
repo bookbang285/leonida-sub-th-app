@@ -281,9 +281,11 @@ async function aggregate(db, since, now = Date.now()) {
     const r = await db.prepare(sql).bind(since).all();
     return (r && Array.isArray(r.results)) ? r.results : [];
   };
-  const [[t = {}], perDay, maps, latest1, latest2, funnelRows, quality, dist, hourRows, gameUsers] = await Promise.all(
-    [SQL.totals, SQL.perDay, SQL.maps, SQL.latest, SQL.latest2, SQL.funnel, SQL.quality, SQL.qualityDist, SQL.hours,
-      SQL.gameUsers].map(q));
+  // one statement at a time (see inTurn in gh.js: parallel full scans overload D1)
+  const res = [];
+  for (const sql of [SQL.totals, SQL.perDay, SQL.maps, SQL.latest, SQL.latest2, SQL.funnel, SQL.quality, SQL.qualityDist,
+    SQL.hours, SQL.gameUsers]) res.push(await q(sql));
+  const [[t = {}], perDay, maps, latest1, latest2, funnelRows, quality, dist, hourRows, gameUsers] = res;
   const latest = latest1.concat(latest2);
   const n = num(t.n), ids = num(t.ids);
   const group = (rows, k) => {
