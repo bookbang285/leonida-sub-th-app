@@ -21,7 +21,7 @@ const FIRSTRUN_PATHS = PLAY_MODES.flatMap((p) => WATCH_ON.map((w) => `${p}_${w}`
 const CHECKLIST = ["window", "band", "text", "subs"];
 const SCREENS = ["<=720p", "1080p", "1440p", "4k+"];
 const CPUS = ["<=4", "5-8", "9-16", "17+"];
-const OSES = ["win", "mac"];
+const OSES = ["win", "mac", "linux"];
 const LINE_KINDS = ["hit", "fast", "miss"];
 
 const ID = /^[0-9a-f]{32}$/;
