@@ -263,7 +263,11 @@ function render() {
     <div class="tile"><span>เครื่องใหม่ ${n} วัน</span><b>${nf(win === "d7" ? d.new_7d : d.new_30d)}</b><em>วันนี้ ${d.new_today === null || d.new_today === undefined ? "—" : nf(d.new_today)} เครื่อง</em></div>
     <div class="tile"><span>เวลาซับรวม</span><b>${esc(fmtDuration(subsMinutes))}</b><em>${n} วัน</em></div>
   </div>`;
-  if (!d.insights && d.insights_error) {
+  const at = (d.insights_at || {})[win];
+  if (I && d.insights_error && at) {
+    h += `<p class="empty" role="status">สรุปรายวันใช้ข้อมูลที่คำนวณไว้เมื่อ ${esc(new Date(at).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" }))} (ตอนนี้คำนวณใหม่ไม่ได้: ${esc(d.insights_error)})</p>`;
+  }
+  if (!I && d.insights_error) {
     h += `<p class="empty" role="alert">อ่านสรุปรายวันไม่ได้ (ข้อมูลยังถูกเก็บอยู่ แต่หน้านี้ดึงมาแสดงไม่ได้): ${esc(d.insights_error)}</p>`;
   }
   h += `<div class="sgrid">`;

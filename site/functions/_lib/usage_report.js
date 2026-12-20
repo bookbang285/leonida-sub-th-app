@@ -276,7 +276,12 @@ function whenGrid(rows, since, now) {
 }
 
 // db (D1 binding), since (first day) -> aggregates over the days >= since
-async function aggregate(db, since, now = Date.now()) {
+// opts.gap_ms: a pause between statements. D1 limits the work done in any 10 second window
+// ("DB is overloaded. Too many resources consumed within a 10 second window", 2026-12-20 with
+// ~3.4k installs a week): one at a time is not enough once the 30-day scans got big, so the
+// stats endpoint spreads them out.
+async function aggregate(db, since, now = Date.now(), opts = {}) {
+  const gap = Math.max(0, Number(opts.gap_ms) || 0);
   const q = async (sql) => {
     const r = await db.prepare(sql).bind(since).all();
     return (r && Array.isArray(r.results)) ? r.results : [];
@@ -284,7 +289,10 @@ async function aggregate(db, since, now = Date.now()) {
   // one statement at a time (see inTurn in gh.js: parallel full scans overload D1)
   const res = [];
   for (const sql of [SQL.totals, SQL.perDay, SQL.maps, SQL.latest, SQL.latest2, SQL.funnel, SQL.quality, SQL.qualityDist,
-    SQL.hours, SQL.gameUsers]) res.push(await q(sql));
+    SQL.hours, SQL.gameUsers]) {
+    if (gap && res.length) await new Promise((ok) => setTimeout(ok, gap));
+    res.push(await q(sql));
+  }
   const [[t = {}], perDay, maps, latest1, latest2, funnelRows, quality, dist, hourRows, gameUsers] = res;
   const latest = latest1.concat(latest2);
   const n = num(t.n), ids = num(t.ids);
