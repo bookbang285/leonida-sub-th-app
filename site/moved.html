@@ -68,6 +68,10 @@ h1 em{font-style:italic;color:var(--blue)}
   background:linear-gradient(to top,rgba(13,18,32,.92),rgba(13,18,32,0))}
 .games-note{margin-top:12px;color:var(--ink-3);font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:clamp(40px,6vw,64px) 0}
+.soon{display:flex;align-items:flex-start;gap:10px;max-width:640px;margin-top:22px;padding:12px 16px;border-radius:14px;background:var(--white);box-shadow:inset 0 0 0 1.5px #ffb627;font-size:16px;color:var(--ink-2)}
+.soon b{color:var(--ink)}
+.soon a{font-weight:600}
+.soon-tag{flex:none;padding:2px 9px;border-radius:6px;background:#ffb627;color:var(--ink);font-size:13px;font-weight:700;line-height:1.6;white-space:nowrap}
 .card{background:var(--white);border:1px solid var(--rule);border-radius:18px;padding:24px}
 .card h2{font-size:19px;margin-bottom:8px}
 .card p{color:var(--ink-2);font-size:16px}
@@ -87,11 +91,12 @@ footer{border-top:1px solid var(--rule);padding:22px 0 40px;color:var(--ink-3);f
   <section class="hero">
     <p class="from"><span class="old">Leonida Sub TH</span><span class="arrow" aria-hidden="true">→</span><span class="newname">WhatSub!</span></p>
     <h1>เราย้ายบ้านแล้ว<br>เพื่อทำซับไทยให้<em>หลายเกม</em></h1>
-    <p class="lead">Leonida Sub TH เริ่มจากซับไทย GTA VI ตอนนี้คลังแปลมีหลายเกมแล้ว ชื่อเดิมผูกกับเกมเดียวเกินไป เราจึงเปลี่ยนชื่อเป็น <strong>WhatSub!</strong> โปรแกรมบนคอม (Windows / Mac) ใช้ชื่อ <strong>WhatSubTH</strong> ยังฟรี ยังเหมือนเดิม และเว็บใหม่อยู่ที่ whatsubth.com</p>
+    <p class="lead">Leonida Sub TH เริ่มจากซับไทย GTA VI ตอนนี้คลังแปลมีหลายเกมแล้ว ชื่อเดิมผูกกับเกมเดียวเกินไป เราจึงเปลี่ยนชื่อเป็น <strong>WhatSub!</strong> โปรแกรมบนคอม (Windows / Mac / Linux) ใช้ชื่อ <strong>WhatSubTH</strong> ยังฟรี ยังเหมือนเดิม และเว็บใหม่อยู่ที่ whatsubth.com</p>
     <div class="ctas">
       <a class="btn btn-main" href="https://whatsubth.com/pc">ไปเว็บใหม่ whatsubth.com →</a>
       <a class="btn btn-ghost" href="https://discord.gg/qJYg4GHdJj">ห้อง Discord</a>
     </div>
+    <p class="soon"><span class="soon-tag">เร็ว ๆ นี้</span><span><b>แอป WhatSub บนมือถือและ iPad</b> ใช้แทนคอมได้ ส่งซับไทยขึ้นทีวี · <a href="https://discord.gg/qJYg4GHdJj">ติดตามใน Discord</a></span></p>
   </section>
 
   <section aria-label="เกมที่มีคลังแปล">
@@ -110,7 +115,7 @@ footer{border-top:1px solid var(--rule);padding:22px 0 40px;color:var(--ink-3);f
       <div class="game"><img src="/assets/moved/game-dltb.webp" alt="" width="600" height="800" loading="lazy"><span>Dying Light: The Beast</span></div>
       <div class="game"><img src="/assets/moved/game-007fl.webp" alt="" width="600" height="800" loading="lazy"><span>007 First Light</span></div>
     </div>
-    <p class="games-note">13 เกมที่มีคลังแปลตอนนี้ ทั้งจากนักแปลไทยที่อนุญาตให้ใช้ และที่ทีม WhatSub แปลเอง · กำลังเพิ่มอีกเรื่อย ๆ<br>ใช้ได้ทั้งเกมที่เล่นบนคอมเอง และเกมจาก PS5, Nintendo Switch, Xbox ที่ส่งภาพเข้าคอมผ่านการ์ดแคปเจอร์ · เกม Nintendo (เช่น Zelda) เล่นบนเครื่อง Switch ไม่ใช่บนคอม <a href="https://whatsubth.com/pc/setup#switch">วิธีต่อ Switch</a></p>
+    <p class="games-note">ตอนนี้มีคลังแปล 28 เกมแล้ว (ด้านบนเป็นบางส่วน <a href="https://whatsubth.com/games">ดูทุกเกม</a>) ทั้งจากนักแปลไทยที่อนุญาตให้ใช้ และที่ทีม WhatSub แปลเอง · กำลังเพิ่มอีกเรื่อย ๆ<br>ใช้ได้ทั้งเกมที่เล่นบนคอมเอง และเกมจาก PS5, Nintendo Switch, Xbox ที่ส่งภาพเข้าคอมผ่านการ์ดแคปเจอร์ · เกม Nintendo (เช่น Zelda) เล่นบนเครื่อง Switch ไม่ใช่บนคอม <a href="https://whatsubth.com/start#pick-switch">วิธีต่อ Switch</a></p>
   </section>
 
   <section class="cards">
