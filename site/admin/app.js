@@ -65,6 +65,20 @@ const demo = (() => {
       { id: "ff16", title: "Final Fantasy XVI", lines: 6459, library_version: "20261127.3", override: {} },
       { id: "rdr2", title: "Red Dead Redemption 2", lines: 14092, library_version: "20261128.1", override: { hidden: true } },
     ],
+    mobile: (() => {
+      const days = Array.from({ length: 30 }, (_, i) => {
+        const n = i < 12 ? 0 : 1 + ((i * 7) % 6);
+        return { day: new Date(Date.now() - (29 - i) * 86400000).toISOString().slice(0, 10), devices: n, lines: n * 640 + (n ? (i * 97) % 500 : 0), new: i % 4 === 0 && n ? 2 : 0, fails: 0 };
+      });
+      return {
+        android: { devices: { total: 24, revoked: 0, today: 6, d7: 14, d30: 21 }, days,
+          games: [{ game: "gta6", devices: 19 }, { game: "rdr2", devices: 6 }, { game: "zeldaoot", devices: 3 }, { game: "fefw", devices: 2 }],
+          fails: { n: 12, networks: 3, reasons: [{ reason: "malformed", n: 9 }, { reason: "boot", n: 3 }] } },
+        ios: { devices: { total: 11, revoked: 0, today: 3, d7: 9, d30: 11 }, test_devices: 1,
+          days: days.map((d, i) => ({ day: d.day, new: i > 26 ? 2 + (i % 3) : 0 })),
+          games: [{ game: "gta6", devices: 8 }, { game: "p5r", devices: 4 }] },
+      };
+    })(),
     audit: [
       { id: 3, at: "2026-11-29T08:12:00Z", by: "owner@example.com", key: "flags", old: "{}", new: '{"gemini_voice":false}' },
       { id: 2, at: "2026-11-28T15:40:00Z", by: "owner@example.com", key: "min_app_mac", old: null, new: '"1.7.5"' },
@@ -153,6 +167,7 @@ function demoApi(method, what, body) {
     return { ok: true };
   }
   if (what === "overview") return demo.overview;
+  if (what === "mobile") return demo.mobile;
   if (what === "games") return { games: demo.games };
   if (what === "grants" && method === "GET") return { grants: demo.grants };
   if (what === "grants" && method === "PUT") {
@@ -257,18 +272,68 @@ function confirmBox(title, body, yes = "ยืนยัน") {
   });
 }
 const demoBadge = () => (DEMO ? `<span class="demo">ข้อมูลตัวอย่าง (demo) — กดได้ แต่ไม่บันทึกจริง</span>` : "");
-function bars(items) {
+function bars(items, { label = "เครื่องที่เปิดโปรแกรมต่อวัน", values = false } = {}) {
   if (!items.length) return `<p class="empty">ยังไม่มีข้อมูล</p>`;
-  const W = 640, H = 150, B = 20, max = Math.max(1, ...items.map((x) => x.value)), bw = W / items.length;
-  let s = `<svg class="vbar" viewBox="0 0 ${W} ${H}" role="img" aria-label="เครื่องที่เปิดโปรแกรมต่อวัน">`;
+  const W = 640, H = 150, B = 20, T = values ? 20 : 6, max = Math.max(1, ...items.map((x) => x.value)), bw = W / items.length;
+  let s = `<svg class="vbar" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
   items.forEach((it, i) => {
-    const h = ((H - B - 6) * it.value) / max, x = i * bw + 1.5, w = Math.max(1, bw - 3);
+    const h = ((H - B - T) * it.value) / max, x = i * bw + 1.5, w = Math.max(1, bw - 3);
     s += `<rect x="${x}" y="${H - B - h}" width="${w}" height="${h}" rx="3" fill="var(--s1)"><title>${esc(it.tip)}</title></rect>`;
+    if (values && it.value > 0) s += `<text x="${x + w / 2}" y="${H - B - h - 5}" text-anchor="middle">${nf(it.value)}</text>`;
     if (i % 6 === 0 || i === items.length - 1) s += `<text x="${x + w / 2}" y="${H - 5}" text-anchor="middle">${esc(it.label)}</text>`;
   });
   return `${s}</svg>`;
 }
 // a minimum comes from the back office or the server env (MIN_APP_VERSION): the higher wins
+
+// ---- phone app page
+const MOBILE_ERR = {
+  not_configured: "ยังไม่ได้ตั้งกุญแจเชื่อมกับเซิร์ฟเวอร์จับคู่ซับ (MATCH_STATS_KEY)",
+  refused: "เซิร์ฟเวอร์จับคู่ซับไม่รับกุญแจ หรือยังเป็นรุ่นที่ไม่มีสถิติ",
+  unreachable: "ติดต่อเซิร์ฟเวอร์จับคู่ซับไม่ได้ ลองกดโหลดใหม่อีกครั้ง",
+  no_database: "ไม่มีฐานข้อมูล", database: "อ่านฐานข้อมูลไม่ได้ ลองกดโหลดใหม่อีกครั้ง",
+};
+// RegisterError reasons (server/guard): what the owner can do something about, in words
+const FAIL_NAMES = {
+  boot: "เครื่องปลดล็อก bootloader หรือระบบไม่ใช่ของแท้", malformed: "อ่านใบรับรองของเครื่องไม่ได้",
+  chain: "ใบรับรองของเครื่องตรวจสอบไม่ผ่าน", level: "เครื่องไม่มีที่เก็บกุญแจแบบปลอดภัย", app: "ไม่ใช่แอปที่เราเซ็น", challenge: "รหัสลงทะเบียนหมดอายุ",
+  request: "คำขอไม่ครบ", revoked: "เครื่องหรือใบรับรองถูกระงับ", unknown: "ไม่ได้บันทึกสาเหตุ (ก่อนอัปเดตเซิร์ฟเวอร์)",
+};
+const dayTick = (d) => `${d.slice(8)}/${d.slice(5, 7)}`;
+function mobileTiles(d) {
+  const t = (name, n, sub) => `<div class="tile"><span>${name}</span><b>${nf(n)} <small>เครื่อง</small></b><em>${sub}</em></div>`;
+  return `<div class="tiles">${t("ใช้วันนี้", d.today, "วันนับตั้งแต่ 07:00 น.")}${t("ใช้ใน 7 วัน", d.d7, "ไม่ซ้ำเครื่อง")}${t("ใช้ใน 30 วัน", d.d30, "ไม่ซ้ำเครื่อง")}${t("ลงทะเบียนทั้งหมด", d.total, d.revoked ? `ระงับแล้ว ${nf(d.revoked)}` : "ตั้งแต่เริ่ม")}</div>`;
+}
+function countTable(rows, empty) {
+  if (!rows.length) return `<p class="empty">${empty}</p>`;
+  return `<table><tbody>${rows.map((r) => `<tr><td><b>${esc(r.name)}</b></td><td class="n">${nf(r.n)} ${r.unit}</td></tr>`).join("")}</tbody></table>`;
+}
+const gameRows = (games) => games.map((g) => ({ name: GAME_NAMES[g.game] || g.game, n: g.devices, unit: "เครื่อง" }));
+function androidHtml(a) {
+  if (a.error) return `<div class="rowarn" role="alert">${esc(MOBILE_ERR[a.error] || MOBILE_ERR.unreachable)}</div>`;
+  const f = a.fails;
+  const newN = a.days.slice(-7).reduce((s, d) => s + d.new, 0);
+  return `${mobileTiles(a.devices)}
+    <div class="grid2">
+      <section class="card"><h2>เครื่องที่ใช้ต่อวัน</h2><p class="sub">30 วัน · เครื่องใหม่ใน 7 วัน ${nf(newN)}</p>
+        ${bars(a.days.map((d) => ({ value: d.devices, label: dayTick(d.day), tip: `${d.day}: ใช้ ${nf(d.devices)} เครื่อง ใหม่ ${nf(d.new)} เครื่อง` })), { label: "เครื่อง Android ที่ใช้ต่อวัน", values: true })}</section>
+      <section class="card"><h2>บรรทัดซับที่ส่งให้ต่อวัน</h2><p class="sub">30 วัน · รวม ${nf(a.days.reduce((s, d) => s + d.lines, 0))} บรรทัด</p>
+        ${bars(a.days.map((d) => ({ value: d.lines, label: dayTick(d.day), tip: `${d.day}: ${nf(d.lines)} บรรทัด` })), { label: "บรรทัดซับที่ส่งให้ต่อวัน" })}</section>
+      <section class="card"><h2>เกมที่เล่น</h2><p class="sub">จำนวนเครื่องที่เคยเล่นแต่ละเกม</p>${countTable(gameRows(a.games), "ยังไม่มีเครื่องที่เล่น")}</section>
+      <section class="card"><h2>ลงทะเบียนไม่สำเร็จ</h2><p class="sub">30 วัน · เครื่องที่ลงทะเบียนไม่ได้จะไม่ได้ซับจากคลัง</p>
+        ${f.n ? `<p class="note"><b>${nf(f.n)} ครั้ง</b> จาก ${nf(f.networks)} เครือข่าย (เครื่องเดียวลองซ้ำได้หลายครั้ง)</p>${countTable(f.reasons.map((r) => ({ name: FAIL_NAMES[r.reason] || r.reason, n: r.n, unit: "ครั้ง" })), "")}` : `<p class="empty">ไม่มี</p>`}</section>
+    </div>`;
+}
+function iosHtml(i) {
+  if (i.error) return `<div class="rowarn" role="alert">${esc(MOBILE_ERR[i.error] || MOBILE_ERR.database)}</div>`;
+  return `<p class="note">คลังของ iPhone / iPad อยู่ในเครื่อง จึงรู้แค่ตอนที่แอปมาขอคลัง ไม่รู้จำนวนบรรทัดหรือเวลาที่เล่น คนที่เล่นต่อโดยไม่ได้ขอคลังใหม่จะไม่ถูกนับ</p>
+    ${mobileTiles(i.devices).replaceAll("<span>ใช้", "<span>ขอคลัง")}
+    <div class="grid2">
+      <section class="card"><h2>เครื่องใหม่ต่อวัน</h2><p class="sub">30 วัน${i.test_devices ? ` · ไม่รวมเครื่องทดสอบจาก Xcode ${nf(i.test_devices)}` : ""}</p>
+        ${bars(i.days.map((d) => ({ value: d.new, label: dayTick(d.day), tip: `${d.day}: ใหม่ ${nf(d.new)} เครื่อง` })), { label: "เครื่อง iPhone / iPad ใหม่ต่อวัน", values: true })}</section>
+      <section class="card"><h2>เกมที่ขอคลัง</h2><p class="sub">30 วัน</p>${countTable(gameRows(i.games), "ยังไม่มีข้อมูล")}</section>
+    </div>`;
+}
 
 // ---- when people use it (weekday x hour, Thai time)
 const DAY_TH = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
@@ -418,6 +483,13 @@ const pages = {
         <section class="card"><h2>รายงานต่อเกม</h2>${rep.length ? `<table><tbody>${rep.map(([g, c]) => `<tr><td><b>${esc(GAME_NAMES[g] || g)}</b></td><td style="text-align:right"><a href="${esc(o.reports_url)}?q=is%3Aopen+label%3Agame%3A${encodeURIComponent(g)}" target="_blank" rel="noopener">${nf(c)} เรื่อง</a></td></tr>`).join("")}</tbody></table>` : `<p class="empty">ไม่มีรายงานค้าง</p>`}
           <h2 style="margin-top:16px">ประกาศที่ใช้อยู่</h2>${n ? `<p class="note">${esc(n.text)}${n.until ? ` <span class="pill">ถึง ${esc(n.until)}</span>` : ""}</p>` : `<p class="empty">ไม่มี</p>`}</section>
       </div>`;
+  },
+
+  async mobile() {
+    const m = await api("GET", "mobile");
+    return `${demoBadge()}<h2>แอปมือถือ</h2><p class="lead">ยอดรวมของแอป WhatSub บนมือถือ ไม่แสดงรหัสเครื่องของใคร · ลบแอปแล้วลงใหม่นับเป็นเครื่องใหม่</p>
+      <h2 class="plat">Android</h2>${androidHtml(m.android || { error: "unreachable" })}
+      <h2 class="plat">iPhone / iPad</h2>${iosHtml(m.ios || { error: "database" })}`;
   },
 
   async update() {
