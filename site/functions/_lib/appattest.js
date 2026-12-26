@@ -222,6 +222,12 @@ function readAuthData(a) {
   return { rpIdHash: a.subarray(0, 32), counter: new DataView(a.buffer, a.byteOffset + 33, 4).getUint32(0), rest: a.subarray(37) };
 }
 
+// [appId] = one app id, or a list of them (WhatSub and WhatSub Play)
+async function isOurApp(rpIdHash, appId) {
+  for (const id of [].concat(appId)) if (equal(rpIdHash, await sha256(enc.encode(id)))) return true;
+  return false;
+}
+
 // The attestation of a new key. -> {spki, env} to store, or throws AttestError.
 //   attestation  CBOR bytes from DCAppAttestService.attestKey
 //   keyId        the 32 key id bytes the app sent
@@ -251,7 +257,7 @@ async function verifyAttestation({ attestation, keyId, clientData, appId, envs, 
   if (!equal(await sha256(leaf.point), keyId) || leaf.curve.name !== "P-256") throw bad("key");
   // 6-9. our app, a new key, the environment, the credential id
   const ad = readAuthData(authData);
-  if (!equal(ad.rpIdHash, await sha256(enc.encode(appId)))) throw bad("app");
+  if (!(await isOurApp(ad.rpIdHash, appId))) throw bad("app");
   if (ad.counter !== 0) throw bad("counter");
   const env = envs.find((e) => AAGUID[e] && equal(ad.rest.subarray(0, 16), AAGUID[e]));
   if (!env) throw bad("env");
@@ -268,7 +274,7 @@ async function verifyAssertion({ assertion, clientData, spki, appId }) {
   const sig = obj instanceof Map ? obj.get("signature") : null, authData = obj instanceof Map ? obj.get("authenticatorData") : null;
   if (!(sig instanceof Uint8Array)) throw bad("format");
   const ad = readAuthData(authData);
-  if (!equal(ad.rpIdHash, await sha256(enc.encode(appId)))) throw bad("app");
+  if (!(await isOurApp(ad.rpIdHash, appId))) throw bad("app");
   const nonce = await sha256(concat(authData, clientData));
   let ok = false;
   try { ok = await verifyEcdsa(spki, CURVES["1.2.840.10045.3.1.7"], "SHA-256", sig, nonce); } catch (_) { ok = false; }
