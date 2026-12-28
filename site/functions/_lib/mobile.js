@@ -1,5 +1,8 @@
 // The back office's phone app page (GET /api/admin/mobile): totals only, never a device id.
-//   Android: the match server's GET /stats (server/guard/stats.py), env MATCH_STATS_KEY.
+//   Android with the libraries on the phone (0.5.1 on): D1, like iPhone / iPad (env "android"), and
+//   attest_fails: registrations refused, per day and reason.
+//   Android before that: the match server's GET /stats (server/guard/stats.py), env MATCH_STATS_KEY
+//   (take the key away when that server is closed).
 //   iPhone / iPad: D1 attest_keys (App Attest keys; "production" = the installed app, a build
 //   run from Xcode is "development") and libkey (which game libraries were asked for).
 // One half failing never hides the other: it comes back as {error: "<why>"}.
@@ -44,7 +47,8 @@ async function androidStats(env) {
   }
 }
 
-async function iosStats(db, now) {
+// envs: which attest_keys rows; app: how the libkey log names it
+async function siteStats(db, now, { env, testEnv, app }) {
   if (!db) return { error: "no_database" };
   // UTC days, like the Android half
   const today = Math.floor(now / DAY_MS) * DAY_MS;
@@ -53,14 +57,14 @@ async function iosStats(db, now) {
   try {
     const t = await db.prepare("SELECT COUNT(*) AS total, COALESCE(SUM(revoked), 0) AS revoked, "
       + "COALESCE(SUM(last_seen >= ?1), 0) AS today, COALESCE(SUM(last_seen >= ?2), 0) AS d7, COALESCE(SUM(last_seen >= ?3), 0) AS d30 "
-      + "FROM attest_keys WHERE env = 'production'").bind(at(0), at(6), at(DAYS - 1)).first();
-    const dev = await db.prepare("SELECT COUNT(*) AS n FROM attest_keys WHERE env <> 'production'").first();
+      + "FROM attest_keys WHERE env = ?4").bind(at(0), at(6), at(DAYS - 1), env).first();
+    const dev = testEnv && await db.prepare("SELECT COUNT(*) AS n FROM attest_keys WHERE env = ?1").bind(testEnv).first();
     const born = await db.prepare("SELECT date(created, 'unixepoch') AS day, COUNT(*) AS n FROM attest_keys "
-      + "WHERE env = 'production' AND created >= ?1 GROUP BY day").bind(at(DAYS - 1)).all();
+      + "WHERE env = ?2 AND created >= ?1 GROUP BY day").bind(at(DAYS - 1), env).all();
     const by = new Map(list(born && born.results).map((r) => [String(r.day), int(r.n)]));
     // the log may be unreadable or empty: the device counts still stand
-    const g = await db.prepare("SELECT game, COUNT(DISTINCT did) AS n FROM libkey WHERE app LIKE 'ios %' AND day >= ?1 "
-      + "GROUP BY game ORDER BY n DESC, game LIMIT 60").bind(iso(DAYS - 1)).all().catch(() => null);
+    const g = await db.prepare("SELECT game, COUNT(DISTINCT did) AS n FROM libkey WHERE app LIKE ?2 AND day >= ?1 "
+      + "GROUP BY game ORDER BY n DESC, game LIMIT 60").bind(iso(DAYS - 1), `${app} %`).all().catch(() => null);
     return {
       devices: { total: int(t.total), revoked: int(t.revoked), today: int(t.today), d7: int(t.d7), d30: int(t.d30) },
       test_devices: int(dev && dev.n),
@@ -72,9 +76,18 @@ async function iosStats(db, now) {
   }
 }
 
+async function siteFails(db, now) {
+  if (!db) return [];
+  const from = new Date(now - (DAYS - 1) * DAY_MS).toISOString().slice(0, 10);
+  const r = await db.prepare("SELECT reason, SUM(n) AS n FROM attest_fails WHERE day >= ?1 GROUP BY reason ORDER BY n DESC, reason LIMIT 20")
+    .bind(from).all().catch(() => null);  // table missing
+  return list(r && r.results).filter((x) => REASON.test(x.reason)).map((x) => ({ reason: x.reason, n: int(x.n) }));
+}
+
 async function mobileStats(env, db, now = Date.now()) {
-  const [android, ios] = await Promise.all([androidStats(env), iosStats(db, now)]);
-  return { android, ios };
+  const [android, site, fails, ios] = await Promise.all([androidStats(env), siteStats(db, now, { env: "android", app: "android" }),
+    siteFails(db, now).catch(() => []), siteStats(db, now, { env: "production", testEnv: "development", app: "ios" })]);
+  return { android, android_site: site.error ? site : { ...site, fails }, ios };
 }
 
 module.exports = { mobileStats, STATS_URL };

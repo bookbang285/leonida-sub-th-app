@@ -15,7 +15,8 @@ const FLAGS = ["screen_translate", "gemini_voice", "bright_mode", "lan_web", "tv
 const FEATURE_DEFAULTS = { story: "hidden", ai_translate: "hidden" };
 const ALWAYS_SAID = Object.keys(FEATURE_DEFAULTS);
 const featureDefault = (f) => FEATURE_DEFAULTS[f] || "open";
-const SETTING_KEYS = ["min_app_win", "min_app_mac", "flags", "notice", "games_override", "feature_defaults", "game_defaults", "rollout", "games_meta"];
+const MIN_KEYS = ["min_app_win", "min_app_mac", "min_app_linux", "min_app_android", "min_app_ios", "min_app_play_android"];
+const SETTING_KEYS = [...MIN_KEYS, "flags", "notice", "games_override", "feature_defaults", "game_defaults", "rollout", "games_meta"];
 // grant items that are not features: "early" = ได้เวอร์ชันใหม่ก่อน (a staged rollout's audience
 // "grants"); it opens nothing else
 const GRANT_EXTRAS = ["early"];
@@ -176,6 +177,28 @@ async function macLatestVersion(gh) {
   const sha = /^sha256:\s*[0-9a-fA-F]{64}\s*$/m.test(body);
   return m && sha && (rel.assets || []).some((a) => a && a.name === "LeonidaSubTH-mac.zip") ? m[1] : null;
 }
+// the Linux app installs from linux-latest the same way (livesub/platform/linux/selfupdate.py)
+async function linuxLatestVersion(gh) {
+  const r = await gh(`/repos/${APP_REPO}/releases/tags/linux-latest`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw Object.assign(new Error("upstream"), { status: 502 });
+  const rel = await r.json();
+  const body = String(rel.body || "");
+  const m = /^version:\s*(\d{1,4}\.\d{1,4}\.\d{1,4})\s*$/m.exec(body);
+  const sha = /^sha256:\s*[0-9a-fA-F]{64}\s*$/m.test(body);
+  return m && sha && (rel.assets || []).some((a) => a && a.name === "WhatSubTH-x86_64.AppImage") ? m[1] : null;
+}
+// the Android app updates from android-beta
+async function androidLatestVersion(gh) {
+  const r = await gh(`/repos/${APP_REPO}/releases/tags/android-beta`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw Object.assign(new Error("upstream"), { status: 502 });
+  const rel = await r.json();
+  const body = String(rel.body || "");
+  const m = /^versionName:\s*(\d{1,4}\.\d{1,4}\.\d{1,4})\s*$/m.exec(body);
+  const sha = /^sha256 WhatSub-beta\.apk:\s*[0-9a-fA-F]{64}\s*$/m.test(body);
+  return m && sha && (rel.assets || []).some((a) => a && a.name === "WhatSub-beta.apk") ? m[1] : null;
+}
 async function latestWinVersion(gh) {
   const r = await gh(`/repos/${APP_REPO}/releases?per_page=30`);
   if (!r.ok) throw Object.assign(new Error("upstream"), { status: 502 });
@@ -315,7 +338,7 @@ async function validateSetting(key, value, gh, knownGames = null, opts = {}) {
   if (!SETTING_KEYS.includes(key)) return bad("unknown setting");
   if (value === null) return { ok: true, value: null };
   if (key === "rollout") return validateRollout(value, gh, opts);
-  if (key === "min_app_win" || key === "min_app_mac") {
+  if (MIN_KEYS.includes(key)) {
     if (typeof value !== "string" || !VERSION.test(value)) return bad("bad version");
     if (key === "min_app_win") {
       if (!(await winReleaseExists(gh, value))) return bad(`no published Windows release app-v${value} with its zip (not a prerelease)`);
@@ -323,6 +346,18 @@ async function validateSetting(key, value, gh, knownGames = null, opts = {}) {
       // users below the minimum must be able to reach it
       const latest = await latestWinVersion(gh);
       if (!latest || cmpVersion(value, latest) > 0) return bad(`the app updates to ${latest || "nothing"}, below ${value}`);
+    } else if (key === "min_app_linux") {
+      const linux = await linuxLatestVersion(gh);
+      if (!linux) return bad("linux-latest has no Linux build");
+      if (cmpVersion(value, linux) > 0) return bad(`linux-latest is ${linux}, below ${value}`);
+    } else if (key === "min_app_android") {
+      const android = await androidLatestVersion(gh);
+      if (!android) return bad("android-beta has no Android build");
+      if (cmpVersion(value, android) > 0) return bad(`android-beta is ${android}, below ${value}`);
+    } else if (key === "min_app_play_android") {
+      // WhatSub Play for Android has no public release to check against (android-beta is the subtitle app)
+    } else if (key === "min_app_ios") {
+      // TestFlight has no public version to check against: the back office page says so before it saves
     } else {
       const mac = await macLatestVersion(gh);
       if (!mac) return bad("mac-latest has no Mac build");
@@ -602,14 +637,21 @@ function policyBody(fallbackMin, s, os = "", now = Date.now(), resolved = null, 
   // per OS the higher of the saved minimum and the env one (MIN_APP_VERSION / DEFAULT_MIN_APP):
   // a minimum can come from either place and the stricter wins
   const win = higherVersion(s.min_app_win, fallbackMin), mac = higherVersion(s.min_app_mac, fallbackMin);
-  const out = { min_app: os === "mac" ? mac : os === "win" ? win : lowerVersion(win, mac) };
+  // Linux has its own: released Linux apps read min_app_win before min_app, so it is left out for them
+  const linux = higherVersion(s.min_app_linux, fallbackMin);
+  const out = { min_app: os === "mac" ? mac : os === "win" ? win : os === "linux" ? linux : lowerVersion(win, mac) };
   if (s.unavailable) {
     // D1 trouble: say so -- new apps keep their cached switches / notice (old apps read only min_app)
     out.settings_unavailable = true;
     return out;
   }
-  if (s.min_app_win) out.min_app_win = win;
+  if (s.min_app_win && os !== "linux") out.min_app_win = win;
   if (s.min_app_mac) out.min_app_mac = mac;
+  if (s.min_app_linux) out.min_app_linux = linux;
+  // the phone apps have version numbers of their own: the env minimum is the PC program's, never theirs
+  if (s.min_app_android) out.min_app_android = s.min_app_android;
+  if (s.min_app_ios) out.min_app_ios = s.min_app_ios;
+  if (s.min_app_play_android) out.min_app_play_android = s.min_app_play_android;
   if (s.flags && Object.keys(s.flags).length) out.flags = s.flags;
   if (s.notice && noticeActive(s.notice, now)) out.notice = s.notice;
   if (s.games_override && Object.keys(s.games_override).length) out.games_override = s.games_override;
@@ -670,5 +712,5 @@ module.exports = {
   anyRestricted, FEATURE_DEFAULTS, grantDeviceHash, claimGrantDevice, moveGrant,
   FLAGS, SETTING_KEYS, APP_REPO, cmpVersion, lowerVersion, higherVersion, settingVersions, UNTIL_RE, verifyAccess, adminEmails, linkOk, validNotice,
   noticeActive, validateSetting, readSettings, forgetSettings, policyBody, writeSetting,
-  winReleaseExists, macLatestVersion, latestWinVersion, _certsCache: certsCache,
+  winReleaseExists, macLatestVersion, linuxLatestVersion, androidLatestVersion, latestWinVersion, _certsCache: certsCache,
 };

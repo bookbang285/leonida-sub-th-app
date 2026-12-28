@@ -74,6 +74,9 @@ const demo = (() => {
         android: { devices: { total: 24, revoked: 0, today: 6, d7: 14, d30: 21 }, days,
           games: [{ game: "gta6", devices: 19 }, { game: "rdr2", devices: 6 }, { game: "zeldaoot", devices: 3 }, { game: "fefw", devices: 2 }],
           fails: { n: 12, networks: 3, reasons: [{ reason: "malformed", n: 9 }, { reason: "boot", n: 3 }] } },
+        android_site: { devices: { total: 9, revoked: 0, today: 2, d7: 7, d30: 9 }, test_devices: 0,
+          days: days.map((d, i) => ({ day: d.day, new: i > 25 ? 1 + (i % 3) : 0 })),
+          games: [{ game: "gta6", devices: 7 }, { game: "bg3", devices: 3 }], fails: [{ reason: "boot", n: 2 }] },
         ios: { devices: { total: 11, revoked: 0, today: 3, d7: 9, d30: 11 }, test_devices: 1,
           days: days.map((d, i) => ({ day: d.day, new: i > 26 ? 2 + (i % 3) : 0 })),
           games: [{ game: "gta6", devices: 8 }, { game: "p5r", devices: 4 }] },
@@ -135,10 +138,10 @@ function demoApi(method, what, body) {
   if (what === "settings" && method === "GET") return { settings: demo.settings, updated: demo.updated, default_min_app: demo.default_min_app, versions_7d: demo.versions_7d };
   if (what === "settings" && method === "PUT" && body.dry_run) {
     // demo: the release list is the overview's latest versions
-    const mm = /^min_app_(win|mac)$/.exec(body.key);
+    const mm = /^min_app_(win|mac|linux|android|ios|play_android)$/.exec(body.key);
     const latest = mm && demo.overview.latest[mm[1]];
-    if (mm && body.value !== null && vcmp(body.value, latest) > 0) {
-      throw new Error(mm[1] === "mac" ? `mac-latest is ${latest}, below ${body.value}` : `no published Windows release app-v${body.value}`);
+    if (latest && body.value !== null && vcmp(body.value, latest) > 0) {
+      throw new Error(mm[1] !== "win" ? `${mm[1]}-latest is ${latest}, below ${body.value}` : `no published Windows release app-v${body.value}`);
     }
     return { ok: true, dry_run: true, value: body.value };
   }
@@ -217,7 +220,13 @@ function syncUnavailable() {
 // what a minimum really becomes: the higher of the one typed and the server env one
 // (MIN_APP_VERSION / DEFAULT_MIN_APP), with how many installs it blocks
 function minConfirm(os, typed) {
-  const name = os === "win" ? "Windows" : "Mac";
+  const name = MIN_NAME[os];
+  if (PHONES.includes(os)) {  // versions of their own: the server env minimum is not theirs
+    const text = typed ? `แอป ${name} ที่ต่ำกว่า ${typed} จะใช้ซับไม่ได้จนกว่าจะอัปเดต`
+      + (os === "ios" ? "\nระบบเช็กเวอร์ชันบน TestFlight ให้ไม่ได้ ดูให้แน่ใจว่าทุกคนโหลดรุ่นนี้ได้แล้ว"
+      : os === "play_android" ? "\nระบบเช็กรุ่นของแอปนี้ให้ไม่ได้ ดูให้แน่ใจว่าทุกคนโหลดรุ่นนี้ได้แล้ว" : "") : `ไม่บังคับอัปเดตแอป ${name}`;
+    return { eff: typed, text, name };
+  }
   const env = state.default_min_app;
   const eff = typed && vcmp(typed, env) > 0 ? typed : env;
   let text = `ขั้นต่ำ ${name} ที่ใช้จริงจะเป็น ${eff}\nเครื่อง ${name} ที่ต่ำกว่า ${eff} ใน 7 วันล่าสุด: ${nf(blockedBy(os, eff))} เครื่อง — จะต้องอัปเดตก่อนใช้ซับ`;
@@ -324,14 +333,16 @@ function androidHtml(a) {
         ${f.n ? `<p class="note"><b>${nf(f.n)} ครั้ง</b> จาก ${nf(f.networks)} เครือข่าย (เครื่องเดียวลองซ้ำได้หลายครั้ง)</p>${countTable(f.reasons.map((r) => ({ name: FAIL_NAMES[r.reason] || r.reason, n: r.n, unit: "ครั้ง" })), "")}` : `<p class="empty">ไม่มี</p>`}</section>
     </div>`;
 }
-function iosHtml(i) {
+// phones with the libraries on them: what the site itself knows (iPhone / iPad; Android from 0.5.1)
+function siteHtml(i, name) {
   if (i.error) return `<div class="rowarn" role="alert">${esc(MOBILE_ERR[i.error] || MOBILE_ERR.database)}</div>`;
-  return `<p class="note">คลังของ iPhone / iPad อยู่ในเครื่อง จึงรู้แค่ตอนที่แอปมาขอคลัง ไม่รู้จำนวนบรรทัดหรือเวลาที่เล่น คนที่เล่นต่อโดยไม่ได้ขอคลังใหม่จะไม่ถูกนับ</p>
+  return `<p class="note">คลังของ ${name} อยู่ในเครื่อง จึงรู้แค่ตอนที่แอปมาขอคลัง ไม่รู้จำนวนบรรทัดหรือเวลาที่เล่น คนที่เล่นต่อโดยไม่ได้ขอคลังใหม่จะไม่ถูกนับ</p>
     ${mobileTiles(i.devices).replaceAll("<span>ใช้", "<span>ขอคลัง")}
     <div class="grid2">
       <section class="card"><h2>เครื่องใหม่ต่อวัน</h2><p class="sub">30 วัน${i.test_devices ? ` · ไม่รวมเครื่องทดสอบจาก Xcode ${nf(i.test_devices)}` : ""}</p>
-        ${bars(i.days.map((d) => ({ value: d.new, label: dayTick(d.day), tip: `${d.day}: ใหม่ ${nf(d.new)} เครื่อง` })), { label: "เครื่อง iPhone / iPad ใหม่ต่อวัน", values: true })}</section>
+        ${bars(i.days.map((d) => ({ value: d.new, label: dayTick(d.day), tip: `${d.day}: ใหม่ ${nf(d.new)} เครื่อง` })), { label: `เครื่อง ${name} ใหม่ต่อวัน`, values: true })}</section>
       <section class="card"><h2>เกมที่ขอคลัง</h2><p class="sub">30 วัน</p>${countTable(gameRows(i.games), "ยังไม่มีข้อมูล")}</section>
+      ${i.fails ? `<section class="card"><h2>ลงทะเบียนไม่สำเร็จ</h2><p class="sub">30 วัน · เครื่องเดียวลองซ้ำได้หลายครั้ง</p>${countTable(i.fails.map((r) => ({ name: FAIL_NAMES[r.reason] || r.reason, n: r.n, unit: "ครั้ง" })), "ไม่มี")}</section>` : ""}
     </div>`;
 }
 
@@ -390,7 +401,11 @@ function losing(kind, id) {
   const granted = (state.grants || []).filter((g) => (kind === "feature" ? g.features : g.games).includes(id)).length;
   return Math.max(0, all - granted);
 }
-const effMin = (os) => { const s = state.settings[`min_app_${os}`]; return s && vcmp(s, state.default_min_app) > 0 ? s : state.default_min_app; };
+const MIN_NAME = { win: "Windows", mac: "Mac", linux: "Linux", android: "Android", ios: "iPhone / iPad", play_android: "WhatSub Play (Android)" };
+const PHONES = ["android", "ios", "play_android"];
+const effMin = (os) => {
+  if (PHONES.includes(os)) return state.settings[`min_app_${os}`] || "ไม่บังคับ";
+  const s = state.settings[`min_app_${os}`]; return s && vcmp(s, state.default_min_app) > 0 ? s : state.default_min_app; };
 const blockedBy = (os, v) => state.versions_7d.filter((r) => r.os === os && vcmp(r.v, v) < 0).reduce((a, r) => a + r.n, 0);
 
 // ---------------------------------------------------------------- staged rollout (ทยอยปล่อย)
@@ -468,7 +483,7 @@ const pages = {
     const u = o.usage || {}, dau = u.dau || [], today = dau.length ? dau[dau.length - 1].total : null;
     const n = state.settings.notice;
     const rep = Object.entries(o.reports || {}).sort((a, b) => b[1] - a[1]);
-    const warn = (o.warnings || []).map((w) => `<p class="note err">ขั้นต่ำ ${w.os === "win" ? "Windows" : "Mac"} ที่บันทึกไว้ (${esc(w.saved)}) ต่ำกว่าค่าในเซิร์ฟเวอร์ MIN_APP_VERSION (${esc(w.env)}) — ใช้ค่าที่สูงกว่า</p>`).join("");
+    const warn = (o.warnings || []).map((w) => `<p class="note err">ขั้นต่ำ ${MIN_NAME[w.os]} ที่บันทึกไว้ (${esc(w.saved)}) ต่ำกว่าค่าในเซิร์ฟเวอร์ MIN_APP_VERSION (${esc(w.env)}) — ใช้ค่าที่สูงกว่า</p>`).join("");
     const peak = peakText(o.when && o.when.week_minutes);
     return `${demoBadge()}<h2>ภาพรวม</h2>${warn}
       <p class="lead">ช่วงเวลาที่คนใช้มากที่สุด (${esc(peak ? spanText(o.when.week_minutes) : "7 วัน")}, เวลาไทย): <b>${esc(peak || "ยังไม่มีข้อมูล")}</b> · <a href="${DEMO ? "/admin/stats?demo=1" : "/admin/stats"}">ดูแผนภาพ</a></p>
@@ -488,8 +503,9 @@ const pages = {
   async mobile() {
     const m = await api("GET", "mobile");
     return `${demoBadge()}<h2>แอปมือถือ</h2><p class="lead">ยอดรวมของแอป WhatSub บนมือถือ ไม่แสดงรหัสเครื่องของใคร · ลบแอปแล้วลงใหม่นับเป็นเครื่องใหม่</p>
-      <h2 class="plat">Android</h2>${androidHtml(m.android || { error: "unreachable" })}
-      <h2 class="plat">iPhone / iPad</h2>${iosHtml(m.ios || { error: "database" })}`;
+      <h2 class="plat">Android (คลังในเครื่อง)</h2>${siteHtml(m.android_site || { error: "database" }, "Android")}
+      ${m.android && m.android.error === "not_configured" ? "" : `<h2 class="plat">Android (เซิร์ฟเวอร์จับคู่ซับ)</h2>${androidHtml(m.android || { error: "unreachable" })}`}
+      <h2 class="plat">iPhone / iPad</h2>${siteHtml(m.ios || { error: "database" }, "iPhone / iPad")}`;
   },
 
   async update() {
@@ -502,10 +518,10 @@ const pages = {
         <div class="verrow"><input type="text" inputmode="decimal" id="v_${os}" value="${esc(own || latest[os] || "")}" placeholder="เช่น 1.8.0" aria-label="เวอร์ชันขั้นต่ำ ${name}">
           <button type="button" class="btn primary" data-act="setmin" data-os="${os}">บันทึก</button>
           ${own ? `<button type="button" class="btn" data-act="resetmin" data-os="${os}">ใช้ค่าเริ่มต้น</button>` : ""}</div>
-        <p class="note">เวอร์ชันต้องมีอยู่จริง: Windows ต้องมี release app-v&lt;เวอร์ชัน&gt; พร้อมไฟล์ zip · Mac ต้องไม่สูงกว่า mac-latest</p></section>`;
+        <p class="note">เวอร์ชันต้องมีอยู่จริง: Windows ต้องมี release app-v&lt;เวอร์ชัน&gt; พร้อมไฟล์ zip · Mac, Linux และ Android ต้องไม่สูงกว่ารุ่นที่ปล่อยล่าสุด · iPhone / iPad ระบบเช็กให้ไม่ได้</p></section>`;
     };
     return `${demoBadge()}<h2>บังคับอัปเดต</h2><p class="lead">เครื่องที่ต่ำกว่าเวอร์ชันนี้ใช้ซับไม่ได้จนกว่าจะอัปเดต (เน็ตล่ม = ไม่บล็อก) ระวัง: ตั้งสูงเกินเวอร์ชันที่ปล่อยแล้วไม่ได้</p>
-      <div class="grid2">${block("win", "Windows")}${block("mac", "Mac")}</div>`;
+      <div class="grid2">${Object.entries(MIN_NAME).map(([os, name]) => block(os, name)).join("")}</div>`;
   },
 
   async rollout() {
@@ -682,7 +698,7 @@ document.addEventListener("click", async (ev) => {
   if (!b) return;
   const act = b.dataset.act;
   if (act === "setmin" || act === "resetmin") {
-    const os = b.dataset.os, name = os === "win" ? "Windows" : "Mac";
+    const os = b.dataset.os, name = MIN_NAME[os];
     const v = act === "resetmin" ? null : $(`#v_${os}`).value.trim();
     if (v !== null && !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v)) { toast("ใส่เวอร์ชันแบบ 1.8.0", true); return; }
     const why = await checkMin(os, v);
@@ -800,7 +816,7 @@ document.addEventListener("click", async (ev) => {
     const e = state.audit.find((x) => String(x.id) === b.dataset.id);
     if (!e) return;
     let body = String(e.old === null ? "(ค่าเริ่มต้น)" : e.old).slice(0, 200);
-    const mm = /^min_app_(win|mac)$/.exec(e.key);
+    const mm = /^min_app_(win|mac|linux|android|ios|play_android)$/.exec(e.key);
     if (mm) {
       if (!state.versions_7d.length) await loadSettings();
       body = minConfirm(mm[1], e.old === null ? null : JSON.parse(e.old)).text;

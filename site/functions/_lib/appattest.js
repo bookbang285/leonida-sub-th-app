@@ -285,4 +285,5 @@ async function verifyAssertion({ assertion, clientData, spki, appId }) {
 module.exports = {
   AttestError, frame, attestClientData, libkeyClientData, cborDecode, parseCert, derSigToRaw, pemToDer,
   verifyAttestation, verifyAssertion, AAGUID,
+  equal, sha256, oidString, derTime,  // for ./keyattest.js
 };
