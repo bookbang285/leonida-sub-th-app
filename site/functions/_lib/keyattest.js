@@ -3,7 +3,7 @@
 //
 // The phone makes an EC P-256 key in its TEE / StrongBox with our challenge; the Keystore gives a
 // certificate chain whose leaf carries the KeyDescription extension. Accepted only when the chain
-// reaches one of our roots, every certificate is valid now and not on Google's status list, the
+// reaches one of our roots, its number and dates are good (checkAbove) and none is on Google's status list, the
 // challenge is ours, the key lives in hardware, the phone booted a verified system with a locked
 // bootloader, and the app is ours (package + signing certificate).
 //
@@ -20,6 +20,7 @@ const subtle = () => globalThis.crypto.subtle;
 const MAX_CHAIN = 8;
 const OID_ATTEST = "1.3.6.1.4.1.11129.2.1.17";
 const OID_BASIC = "2.5.29.19";
+const OID_SERIAL_NUMBER = "2.5.4.5";
 const TAG_ROOT_OF_TRUST = 704, TAG_APP_ID = 709;
 const ENUM = 0x0a, INT = 0x02, OCTETS = 0x04, BOOL = 0x01, BITS = 0x03, SEQ = 0x30, SET = 0x31;
 
@@ -141,10 +142,38 @@ async function signedBy(child, parent) {
 
 const validNow = (c, now) => now >= c.notBefore && now <= c.notAfter;
 
+// Number and dates of the certificates above the leaf, as Google's own verifier takes them
+// (github.com/android/keyattestation):
+// - a factory chain has two between the leaf and the root, one fetched later (RKP) three. One more is a
+//   key the phone certified for something else (the leaf's signer): keys made inside a protected VM have
+//   no attestation extension, and the phone's owner can read them;
+// - the leaf's are written by the phone, by its clock: not checked;
+// - certificates put in at the factory (the one under the root has a serialNumber in its name) ran out
+//   on phones from before 2021 and cannot be renewed: still trusted unless revoked;
+// - all others (fetched later, RKP) live for weeks on purpose: they must be valid;
+// - a copy of our root in the chain (the one of 2016 ran out on 2026-05-24): our own one counts. Every
+//   copy at the end goes: Google's root has a serialNumber in its own name, so a second one would make
+//   any chain look factory-made.
+function checkAbove(certs, roots, now) {
+  const above = certs.slice(1);
+  while (above.length && roots.some((r) => equal(r.spki, above[above.length - 1].spki))) above.pop();
+  const factory = above.length > 0 && hasSerialNumber(above[above.length - 1].subject);
+  if (above.length > (factory ? 2 : 3)) throw bad("chain");
+  for (const c of above) if (now < c.notBefore || (now > c.notAfter && !factory)) throw bad("chain");
+}
+
+// a Name (SEQUENCE OF SET OF SEQUENCE { type, value }) with the attribute serialNumber
+function hasSerialNumber(name) {
+  return children(name, only(name, SEQ)).some((set) => children(name, want(set, SET)).some((a) => oidOf(name, children(name, want(a, SEQ))[0]) === OID_SERIAL_NUMBER));
+}
+
 async function checkChain(certs, roots, now, revoked) {
-  if (!certs.every((c) => validNow(c, now))) throw bad("chain");
+  checkAbove(certs, roots, now);
   for (let i = 0; i + 1 < certs.length; i++) {
-    if (certs[i + 1].ca === false || !(await signedBy(certs[i], certs[i + 1]))) throw bad("chain");
+    // the leaf's own signer may say CA:FALSE: the factories' batch certificates of 2016 do (Pixel 2,
+    // Xperia 10 III); a key that is no CA and signs a leaf is found by the number of certificates above,
+    // and an attested one by its extension below
+    if ((i && certs[i + 1].ca === false) || !(await signedBy(certs[i], certs[i + 1]))) throw bad("chain");
   }
   // only the leaf may carry an attestation: else a key attested for any app (its certificate has no
   // basicConstraints) could sign a leaf that says whatever it likes

@@ -16,7 +16,7 @@ const FEATURE_DEFAULTS = { story: "hidden", ai_translate: "hidden" };
 const ALWAYS_SAID = Object.keys(FEATURE_DEFAULTS);
 const featureDefault = (f) => FEATURE_DEFAULTS[f] || "open";
 const MIN_KEYS = ["min_app_win", "min_app_mac", "min_app_linux", "min_app_android", "min_app_ios", "min_app_play_android"];
-const SETTING_KEYS = [...MIN_KEYS, "flags", "notice", "games_override", "feature_defaults", "game_defaults", "rollout", "games_meta"];
+const SETTING_KEYS = [...MIN_KEYS, "flags", "notice", "games_override", "feature_defaults", "game_defaults", "rollout", "games_meta", "plain_devices"];
 // grant items that are not features: "early" = ได้เวอร์ชันใหม่ก่อน (a staged rollout's audience
 // "grants"); it opens nothing else
 const GRANT_EXTRAS = ["early"];
@@ -388,6 +388,12 @@ async function validateSetting(key, value, gh, knownGames = null, opts = {}) {
     }
     return { ok: true, value: Object.keys(out).length ? out : null };
   }
+  if (key === "plain_devices") {
+    if (!isObj(value) || Object.keys(value).sort().join() !== "on,per_day" || typeof value.on !== "boolean" || !int(value.per_day, 0, PLAIN_MAX)) {
+      return bad(`plain_devices: {on, per_day 0-${PLAIN_MAX}}`);
+    }
+    return { ok: true, value: { on: value.on, per_day: value.per_day } };
+  }
   // what a game is called and who translated it, edited in the back office (rules: gh.js validGamesMeta)
   if (key === "games_meta") return opts && opts.validateGamesMeta ? opts.validateGamesMeta(value, knownGames) : bad("games_meta not supported here");
   if (key === "games_override") {
@@ -401,6 +407,43 @@ async function validateSetting(key, value, gh, knownGames = null, opts = {}) {
     return { ok: true, value: out };
   }
   return bad("unknown setting");
+}
+
+const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+// ---------------------------------------------------------------- devices that cannot prove themselves
+// (gh.js libkeyPlain: the maker put no key certificates in). Nothing saved = open, 100 new ones a day
+// (far above what is expected: it is there for a script, not for people).
+const PLAIN_DEFAULTS = Object.freeze({ on: true, per_day: 100 });
+const PLAIN_MAX = 500;
+const PLAIN_ID = /^[0-9a-f]{32}$/;
+const PLAIN_LIST = 200;
+function plainSettings(saved) {
+  if (saved === undefined || saved === null) return PLAIN_DEFAULTS;
+  // saved but broken: closed, never a number nobody chose
+  if (!isObj(saved) || typeof saved.on !== "boolean" || !int(saved.per_day, 0, PLAIN_MAX)) return { on: false, per_day: 0 };
+  return { on: saved.on, per_day: saved.per_day };
+}
+// keys / keys_today: how many library keys it asked for (gh.js libkeyPlain counts them in the row itself).
+// The ones that are off come first: they are never seen again, and must stay in reach. code: 12 hex.
+async function listPlain(db, dayStart, day, code = "") {
+  const n = await db.prepare("SELECT COUNT(*) AS total, COALESCE(SUM(revoked), 0) AS off, COALESCE(SUM(created >= ?1), 0) AS today "
+    + "FROM attest_keys WHERE env = 'android_plain'").bind(dayStart).first();
+  const r = await db.prepare("SELECT key_id AS id, created, last_seen, revoked, counter, public_key "
+    + "FROM attest_keys WHERE env = 'android_plain' AND substr(key_id, 1, ?2) = ?3 ORDER BY revoked DESC, last_seen DESC, key_id LIMIT ?1").bind(PLAIN_LIST, code.length, code).all();
+  return { total: Number(n && n.total) || 0, off: Number(n && n.off) || 0, today: Number(n && n.today) || 0,
+    devices: ((r && r.results) || []).map((x) => ({ id: String(x.id), created: Number(x.created), last_seen: Number(x.last_seen), off: Number(x.revoked) === 1,
+      keys: Number(x.counter) || 0, keys_today: String(x.public_key).startsWith(`${day}:`) ? Number(String(x.public_key).slice(11)) || 0 : 0 })) };
+}
+async function setPlainOff(db, id, off, by, now = Date.now()) {
+  const row = await db.prepare("SELECT revoked FROM attest_keys WHERE key_id = ?1 AND env = 'android_plain'").bind(id).first();
+  if (!row) return { missing: true };
+  // on again = seen now: unused for 90 days it would be deleted at once (gh.js purgeOld) and come back as a new one
+  const write = db.prepare("UPDATE attest_keys SET revoked = ?2, last_seen = CASE WHEN ?2 = 0 THEN ?3 ELSE last_seen END "
+    + "WHERE key_id = ?1 AND env = 'android_plain' AND revoked <> ?2").bind(id, off ? 1 : 0, Math.floor(now / 1000));
+  const audit = db.prepare("INSERT INTO audit (at, by, key, old, new) SELECT ?1, ?2, ?3, ?4, ?5 WHERE changes() > 0")
+    .bind(new Date(now).toISOString(), by, `plain:${id}`, JSON.stringify({ off: !off }), JSON.stringify({ off }));
+  const res = await db.batch([write, audit]);
+  return { changed: changesOf(res && res[0]) > 0 };
 }
 
 // ---------------------------------------------------------------- D1: settings + audit
@@ -417,7 +460,9 @@ async function readSettings(db, now = Date.now(), fresh = false) {
     const r = await db.prepare("SELECT key, value FROM settings").bind().all();
     for (const row of (r && r.results) || []) {
       if (!SETTING_KEYS.includes(row.key)) continue;
-      try { values[row.key] = JSON.parse(row.value); } catch (_) { /* skip a broken row */ }
+      try { values[row.key] = JSON.parse(row.value); } catch (_) {
+        if (row.key === "plain_devices") values[row.key] = false;  // broken = closed (plainSettings), not "nothing saved"
+      }
     }
   } catch (e) {
     if (/no such table/i.test(String((e && e.message) || ""))) return {};  // the owner has not run the SQL
@@ -711,6 +756,6 @@ module.exports = {
   ACCESS, normalizeMachineCode, validateGrant, grantActive, readGrant, resolveAccess, gameAccess, listGrants, writeGrant,
   anyRestricted, FEATURE_DEFAULTS, grantDeviceHash, claimGrantDevice, moveGrant,
   FLAGS, SETTING_KEYS, APP_REPO, cmpVersion, lowerVersion, higherVersion, settingVersions, UNTIL_RE, verifyAccess, adminEmails, linkOk, validNotice,
-  noticeActive, validateSetting, readSettings, forgetSettings, policyBody, writeSetting,
+  plainSettings, listPlain, setPlainOff, PLAIN_ID, changesOf, noticeActive, validateSetting, readSettings, forgetSettings, policyBody, writeSetting,
   winReleaseExists, macLatestVersion, linuxLatestVersion, androidLatestVersion, latestWinVersion, _certsCache: certsCache,
 };

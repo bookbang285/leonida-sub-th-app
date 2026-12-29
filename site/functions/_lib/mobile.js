@@ -4,7 +4,7 @@
 //   Android before that: the match server's GET /stats (server/guard/stats.py), env MATCH_STATS_KEY
 //   (take the key away when that server is closed).
 //   iPhone / iPad: D1 attest_keys (App Attest keys; "production" = the installed app, a build
-//   run from Xcode is "development") and libkey (which game libraries were asked for).
+//   run from Xcode is "development") and libkey_log (which game libraries were asked for).
 // One half failing never hides the other: it comes back as {error: "<why>"}.
 "use strict";
 
@@ -63,7 +63,7 @@ async function siteStats(db, now, { env, testEnv, app }) {
       + "WHERE env = ?2 AND created >= ?1 GROUP BY day").bind(at(DAYS - 1), env).all();
     const by = new Map(list(born && born.results).map((r) => [String(r.day), int(r.n)]));
     // the log may be unreadable or empty: the device counts still stand
-    const g = await db.prepare("SELECT game, COUNT(DISTINCT did) AS n FROM libkey WHERE app LIKE ?2 AND day >= ?1 "
+    const g = await db.prepare("SELECT game, COUNT(DISTINCT did) AS n FROM libkey_log WHERE app LIKE ?2 AND day >= ?1 "
       + "GROUP BY game ORDER BY n DESC, game LIMIT 60").bind(iso(DAYS - 1), `${app} %`).all().catch(() => null);
     return {
       devices: { total: int(t.total), revoked: int(t.revoked), today: int(t.today), d7: int(t.d7), d30: int(t.d30) },

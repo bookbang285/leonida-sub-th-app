@@ -65,6 +65,8 @@ const demo = (() => {
       { id: "ff16", title: "Final Fantasy XVI", lines: 6459, library_version: "20261127.3", override: {} },
       { id: "rdr2", title: "Red Dead Redemption 2", lines: 14092, library_version: "20261128.1", override: { hidden: true } },
     ],
+    plain: { total: 3, off: 1, today: 1, devices: [["a1b2c3d4e5f60718293a4b5c6d7e8f90", 0, 0, false, 4, 4], ["3f9c2a7be41d4c0a9b6e0d1f2a3b4c5d", 6, 1, false, 0, 2], ["0c77e1b95a2f4d3e8b6c1d2e3f405162", 12, 9, true, 0, 38]]
+      .map(([id, born, seen, off, keys_today, keys]) => ({ id, created: Math.floor(Date.now() / 1000) - born * 86400, last_seen: Math.floor(Date.now() / 1000) - seen * 86400, off, keys, keys_today })) },
     mobile: (() => {
       const days = Array.from({ length: 30 }, (_, i) => {
         const n = i < 12 ? 0 : 1 + ((i * 7) % 6);
@@ -171,6 +173,15 @@ function demoApi(method, what, body) {
   }
   if (what === "overview") return demo.overview;
   if (what === "mobile") return demo.mobile;
+  if (what === "plain" && method === "GET") return demo.plain;
+  if (what.startsWith("plain?code=")) return { ...demo.plain, devices: demo.plain.devices.filter((x) => plainCode(x.id) === what.slice(11)) };
+  if (what === "plain") {
+    const d = demo.plain.devices.find((x) => x.id === body.id);
+    if (!d) throw new Error("no such device");
+    demo.audit.unshift({ id: demo.audit.length + 1, at: new Date().toISOString(), by: demo.me.email, key: `plain:${d.id}`, old: JSON.stringify({ off: d.off }), new: JSON.stringify({ off: body.off }) });
+    d.off = body.off;
+    return { ok: true, changed: true };
+  }
   if (what === "games") return { games: demo.games };
   if (what === "grants" && method === "GET") return { grants: demo.grants };
   if (what === "grants" && method === "PUT") {
@@ -193,6 +204,7 @@ function demoApi(method, what, body) {
   if (what === "audit") return { audit: demo.audit };
   if (what === "revert") {
     const e = demo.audit.find((a) => a.id === body.id);
+    if (e.key.startsWith("plain:")) return demoApi("PUT", "plain", { id: e.key.slice(6), off: JSON.parse(e.old).off });
     if (e.key.startsWith("grant:")) {
       const id = e.key.slice(6), cur = demo.grants.find((g) => g.machine_code === id);
       return demoApi("PUT", "grants", { machine_code: id, grant: e.old === null ? null : JSON.parse(e.old), if: cur ? cur.updated_at : null });
@@ -306,7 +318,7 @@ const MOBILE_ERR = {
 const FAIL_NAMES = {
   boot: "เครื่องปลดล็อก bootloader หรือระบบไม่ใช่ของแท้", malformed: "อ่านใบรับรองของเครื่องไม่ได้",
   chain: "ใบรับรองของเครื่องตรวจสอบไม่ผ่าน", level: "เครื่องไม่มีที่เก็บกุญแจแบบปลอดภัย", app: "ไม่ใช่แอปที่เราเซ็น", challenge: "รหัสลงทะเบียนหมดอายุ",
-  request: "คำขอไม่ครบ", revoked: "เครื่องหรือใบรับรองถูกระงับ", unknown: "ไม่ได้บันทึกสาเหตุ (ก่อนอัปเดตเซิร์ฟเวอร์)",
+  plain_full: "เครื่องที่ยืนยันตัวไม่ได้ เกินจำนวนต่อวัน", key_log: "จดการขอคลังไม่ได้ (เพดานต่อวันไม่ทำงาน)", request: "คำขอไม่ครบ", revoked: "เครื่องหรือใบรับรองถูกระงับ", unknown: "ไม่ได้บันทึกสาเหตุ (ก่อนอัปเดตเซิร์ฟเวอร์)",
 };
 const dayTick = (d) => `${d.slice(8)}/${d.slice(5, 7)}`;
 function mobileTiles(d) {
@@ -344,6 +356,30 @@ function siteHtml(i, name) {
       <section class="card"><h2>เกมที่ขอคลัง</h2><p class="sub">30 วัน</p>${countTable(gameRows(i.games), "ยังไม่มีข้อมูล")}</section>
       ${i.fails ? `<section class="card"><h2>ลงทะเบียนไม่สำเร็จ</h2><p class="sub">30 วัน · เครื่องเดียวลองซ้ำได้หลายครั้ง</p>${countTable(i.fails.map((r) => ({ name: FAIL_NAMES[r.reason] || r.reason, n: r.n, unit: "ครั้ง" })), "ไม่มี")}</section>` : ""}
     </div>`;
+}
+
+// devices whose maker put no certificates in (Retroid Pocket 5): let in by themselves, listed here
+const PLAIN_DEFAULTS = { on: true, per_day: 100 };
+const plainCode = (id) => String(id).slice(0, 12).toUpperCase().replace(/(.{4})(?=.)/g, "$1-");  // as the app shows it
+const plainNow = () => {
+  const s = state.settings.plain_devices;
+  return s === undefined || s === null ? { ...PLAIN_DEFAULTS } : { on: s.on === true, per_day: Number(s.per_day) || 0 };  // saved but broken: closed
+};
+const unixDay = (s) => new Date((Number(s) + 7 * 3600) * 1000).toISOString().slice(0, 10);
+function plainHtml(p, full) {
+  const s = plainNow();
+  if (!p || p.error) return `<div class="rowarn" role="alert">${esc((p && p.error) || "อ่านรายชื่อเครื่องไม่ได้")}</div>`;
+  return `<p class="note">เครื่องที่ผู้ผลิตไม่ได้ใส่กุญแจยืนยันมา (เช่น Retroid Pocket 5) โหลดคลังได้เองโดยไม่ต้องเพิ่มรายชื่อ · ปิดเครื่องไหน เครื่องนั้นขอคลังใหม่ไม่ได้ แต่คลังที่โหลดไปแล้วยังใช้ได้</p>
+    <section class="card"><div class="row"><div class="txt"><b>รับเครื่องแบบนี้</b><span>วันนี้เข้ามาใหม่ ${nf(p.today)} จาก ${nf(s.per_day)} เครื่อง${full ? ` · 30 วันนี้โดนกันเพราะเต็ม ${nf(full)} ครั้ง` : ""}</span></div>
+        <span class="state">${s.on ? "เปิด" : "ปิด"}</span><button type="button" class="sw" role="switch" aria-checked="${s.on}" aria-label="รับเครื่องที่ยืนยันตัวไม่ได้" data-act="plainon"></button></div>
+      <div class="verrow"><label for="plainMax">เครื่องใหม่ต่อวัน</label><input type="text" inputmode="numeric" id="plainMax" value="${esc(s.per_day)}">
+        <button type="button" class="btn" data-act="plainmax">บันทึก</button></div>
+      ${p.total || state.plainCode ? `<div class="verrow"><label for="plainFind">หาด้วยรหัส</label><input type="text" id="plainFind" maxlength="14" placeholder="A1B2-C3D4-E5F6" autocomplete="off" value="${esc(state.plainCode || "")}">
+        <button type="button" class="btn" data-act="plainfind">หา</button>${state.plainCode ? ` <button type="button" class="btn" data-act="plainall">ดูทั้งหมด</button>` : ""}</div>` : ""}
+      ${p.devices.length ? `<div class="tblscroll"><table class="stackable"><thead><tr><th>รหัสเครื่อง</th><th>เข้ามาเมื่อ</th><th>ใช้ล่าสุด</th><th>ขอคลังวันนี้ / ทั้งหมด</th><th>ใช้ได้</th></tr></thead><tbody>
+      ${p.devices.map((d) => `<tr><td><code>${esc(plainCode(d.id))}</code>${d.off ? ` <span class="pill off">ปิดแล้ว</span>` : ""}</td><td>${esc(unixDay(d.created))}</td><td>${esc(unixDay(d.last_seen))}</td><td>${nf(d.keys_today)} / ${nf(d.keys)}</td>
+        <td><button type="button" class="sw" role="switch" aria-checked="${!d.off}" aria-label="เครื่อง ${esc(plainCode(d.id))} ใช้ได้" data-act="plaindev" data-id="${esc(d.id)}"></button></td></tr>`).join("")}</tbody></table></div>
+      ${!state.plainCode && p.total > p.devices.length ? `<p class="note">แสดงเครื่องที่ปิดไว้ แล้วตามด้วยเครื่องที่ใช้ล่าสุด รวม ${nf(p.devices.length)} จาก ${nf(p.total)} · เครื่องอื่นหาด้วยรหัส</p>` : ""}` : `<p class="empty">${state.plainCode ? "ไม่พบเครื่องรหัสนี้" : "ยังไม่มีเครื่องแบบนี้"}</p>`}</section>`;
 }
 
 // ---- when people use it (weekday x hour, Thai time)
@@ -501,9 +537,11 @@ const pages = {
   },
 
   async mobile() {
-    const m = await api("GET", "mobile");
-    return `${demoBadge()}<h2>แอปมือถือ</h2><p class="lead">ยอดรวมของแอป WhatSub บนมือถือ ไม่แสดงรหัสเครื่องของใคร · ลบแอปแล้วลงใหม่นับเป็นเครื่องใหม่</p>
+    const [m, plain] = await Promise.all([api("GET", "mobile"), api("GET", state.plainCode ? `plain?code=${state.plainCode}` : "plain").catch((e) => ({ error: e.message })), loadSettings()]);
+    const full = (((m.android_site || {}).fails || []).find((f) => f.reason === "plain_full") || {}).n || 0;
+    return `${demoBadge()}<h2>แอปมือถือ</h2><p class="lead">ยอดรวมของแอป WhatSub บนมือถือ แสดงรหัสเฉพาะเครื่องที่ยืนยันตัวไม่ได้ · ลบแอปแล้วลงใหม่นับเป็นเครื่องใหม่</p>
       <h2 class="plat">Android (คลังในเครื่อง)</h2>${siteHtml(m.android_site || { error: "database" }, "Android")}
+      <h2 class="plat">Android ที่ยืนยันตัวไม่ได้</h2>${plainHtml(plain, full)}
       ${m.android && m.android.error === "not_configured" ? "" : `<h2 class="plat">Android (เซิร์ฟเวอร์จับคู่ซับ)</h2>${androidHtml(m.android || { error: "unreachable" })}`}
       <h2 class="plat">iPhone / iPad</h2>${siteHtml(m.ios || { error: "database" }, "iPhone / iPad")}`;
   },
@@ -736,6 +774,24 @@ document.addEventListener("click", async (ev) => {
     const flags = { ...(state.settings.flags || {}) };
     if (on) flags[k] = false; else delete flags[k];
     if (await save("flags", Object.keys(flags).length ? flags : null)) show("features");
+  } else if (act === "plainon" || act === "plainmax") {
+    const s = plainNow();
+    if (act === "plainon") {
+      if (s.on && !(await confirmBox("ปิดรับเครื่องที่ยืนยันตัวไม่ได้?", "ทุกเครื่องแบบนี้จะโหลดคลังใหม่ไม่ได้ ใช้ได้แค่แปลเร็ว คลังที่โหลดไปแล้วยังใช้ได้\nเปิดกลับได้ทุกเมื่อ", "ปิด"))) return;
+      s.on = !s.on;
+    } else {
+      s.per_day = Number($("#plainMax").value);
+      if ($("#plainMax").value.trim() === "" || !Number.isInteger(s.per_day) || s.per_day < 0 || s.per_day > 500) { toast("ใส่จำนวน 0 ถึง 500", true); return; }
+    }
+    if (await save("plain_devices", { on: s.on, per_day: s.per_day }, "บันทึกแล้ว มีผลภายใน 1 นาที")) show("mobile");
+  } else if (act === "plainfind" || act === "plainall") {
+    const hex = act === "plainall" ? "" : $("#plainFind").value.replace(/[^0-9a-z]/gi, "").toUpperCase();
+    if (act === "plainfind" && !/^[0-9A-F]{12}$/.test(hex)) { toast("รหัสมี 12 ตัว แบบ A1B2-C3D4-E5F6", true); return; }
+    state.plainCode = hex && plainCode(hex); show("mobile");
+  } else if (act === "plaindev") {
+    const id = b.dataset.id, on = b.getAttribute("aria-checked") === "true";
+    if (on && !(await confirmBox(`ปิดเครื่อง ${plainCode(id)}?`, "เครื่องนี้จะโหลดคลังใหม่ไม่ได้ คลังที่โหลดไปแล้วยังใช้ได้\nถ้าเขาล้างข้อมูลแอปหรือลงใหม่ จะกลับมาเป็นเครื่องใหม่\nเปิดกลับได้ทุกเมื่อ", "ปิด"))) return;
+    try { await api("PUT", "plain", { id, off: on }); toast(on ? "ปิดเครื่องนี้แล้ว" : "เปิดเครื่องนี้แล้ว"); show("mobile"); } catch (e) { toast(`บันทึกไม่ได้: ${e.message}`, true); }
   } else if (act === "noticeon") {
     const until = $("#nUntil").value;
     const value = { id: $("#nId").value.trim(), text: $("#nText").value.trim(), level: $("#nLevel").value };

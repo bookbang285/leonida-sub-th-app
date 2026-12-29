@@ -121,7 +121,6 @@ export function pagesHandler(route, { edgeCache = false, cacheKey = undefined } 
       env: env || {},
       get ip() { return clientIp(request); },
       get base() { return baseUrl(request); },
-      get country() { return (request.cf && request.cf.country) || ""; },  // Cloudflare geo; never the IP
       readJson: (limit) => readJson(request, limit),
       header: (k) => String(request.headers.get(k) || ""),
       // /api/admin/[[path]]: the rest of the path ("settings", "audit", ...)
